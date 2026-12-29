@@ -1,0 +1,57 @@
+---
+title: "節點角色與儲存模式"
+description: "core、sentry、public-rpc、bootnode 四種部署角色，以及 Archive 與 PrunedFull 儲存模式。"
+---
+
+部署全節點 `atvenod` 時要做兩個獨立的選擇：**角色**決定它在網路拓撲中的位置，**儲存模式**決定它保留多少歷史。兩者都不改變共識規則；Archive 是儲存選擇，不是另一種節點。
+
+## 角色
+
+| 角色 | 用途 | 預設監聽 |
+| --- | --- | --- |
+| `core` | 驗證區塊，可依設定開啟挖礦介面、擔任出塊後端；只與拓撲允許的對等節點連線，通常位於 sentry 之後 | P2P 與節點發現只在本機回送 |
+| `sentry` | 面向 P2P 網路，保護後方 core 的連線；不能設定挖礦 | P2P 與節點發現監聽所有 IPv4 介面 |
+| `public-rpc` | 對外提供 RPC，可搭配 RPC 閘道提供 HTTPS 與 WSS；RPC 模組與拓撲限制仍然適用 | P2P 與節點發現只在本機回送；WebSocket 預設關閉 |
+| `bootnode` | 只負責節點發現，不能當作證明提供方 | P2P 與節點發現監聽所有 IPv4 介面 |
+
+永久網路上的節點必須用 `--node-role` 明確指定角色。Light 驗證端不是 `atvenod` 的角色，而是獨立的 `atveno-lightd` 程式，見 [Light 驗證端](/zh/nodes/light-daemon)。
+
+## 儲存模式
+
+| 模式 | 說明 | 適合 |
+| --- | --- | --- |
+| Archive（預設） | 保留完整歷史 | 需要完整歷史執行資料、擔任證明提供方或區塊瀏覽器後端 |
+| PrunedFull | 驗證並執行所有區塊，但自動刪除保留距離以外的歷史 | 只需要近期歷史、想控制磁碟用量 |
+
+PrunedFull 必須明確啟用，並同時寫明模式、保留距離與最大重組深度：
+
+```toml title="atvenod 設定檔"
+[storage]
+mode = "pruned-full"
+retention_blocks = 10064
+max_reorg_depth = 64
+```
+
+也可以只在這次啟動時用命令列指定：`--storage.mode pruned-full --storage.retention-blocks 10064 --storage.max-reorg-depth 64`。
+
+- `retention_blocks` 至少為 10,064（儲存引擎可安全回退的下限），且不能小於 `max_reorg_depth`；小於下限會在啟動時被拒絕，不會自動調高。
+- 交易哈希索引永遠保留，所以按哈希查詢交易或回執時，仍能分辨「從未存在」（回傳 `null`）與「已被裁剪」（回傳錯誤）。
+- 超出保留範圍的歷史查詢回傳 `4444`，不會回傳空結果。
+
+### 變更儲存模式
+
+儲存模式寫在資料目錄的清單中，已有的資料目錄不能直接切換模式，也不能就地改變保留距離，即使新值更保守也一樣。要變更時：
+
+- 停止節點、保留舊資料目錄作為回退，用新的空資料目錄在新設定下重新同步；或
+- 從經過驗證的 Archive 快照，用離線指令 `atvenod snapshot migrate-pruned` 轉換到新的資料目錄。來源快照與既有目錄不會被修改，服務也不會自動切換。
+
+## 監聽位址
+
+| 監聽 | 命令列 | 設定檔欄位 | 預設 |
+| --- | --- | --- | --- |
+| HTTP RPC | `--http.addr` | `network.http.addr` | 本機回送 |
+| WebSocket RPC（僅 public-rpc） | `--gateway-ws.addr` | `network.gateway_ws.addr` | 關閉 |
+| P2P（TCP） | `--p2p.addr` | `network.p2p.addr` | 依角色，見上表 |
+| 節點發現（UDP） | `--discovery.addr` | `network.discovery.addr` | 依角色，見上表 |
+
+`0.0.0.0` 監聽所有 IPv4 介面，`::` 監聽所有 IPv6 介面。NAT 提供的公網 IP 若沒有指派給本機介面，不能直接綁定；請綁定本機 IP 或萬用位址，再設定轉發。永久網路上的指標與挖礦介面只能監聽回送或私有位址。

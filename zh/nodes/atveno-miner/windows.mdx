@@ -1,0 +1,70 @@
+---
+title: "在 Windows 上挖礦"
+description: "在 Windows 10 或 11 上透過 WSL 2 執行 atveno-miner，以 NVIDIA 顯示卡或 CPU 挖礦。"
+---
+
+`atveno-miner` 沒有 Windows 版，在 Windows 上透過 WSL 2（Windows 子系統 Linux 版）執行 Linux 版：WSL 2 讓 Ubuntu 與 Windows 同時運作，並透過一般的 Windows 驅動程式使用你的 NVIDIA 顯示卡。只用 CPU 挖礦時不需要顯示卡與驅動程式，可略過第 1 步與 `nvidia-smi` 檢查。
+
+## 系統需求
+
+| | |
+| --- | --- |
+| Windows | Windows 11，或 Windows 10 21H2 以上版本，64 位元 x86 電腦。 |
+| 虛擬化 | 在 BIOS 或 UEFI 設定中開啟（名稱為 Intel VT-x、AMD-V 或 SVM）。大多數電腦預設已開啟。 |
+| 顯示卡與驅動程式（GPU 挖礦） | NVIDIA RTX 20 系列或更新，搭配一般的 Windows 驅動程式 580 或更新。WSL 會使用這個驅動程式，不要另外安裝其他驅動程式。 |
+
+<Steps>
+<Step>
+
+### 更新 NVIDIA 驅動程式
+
+從 NVIDIA 網站或 NVIDIA App 安裝最新的驅動程式，然後重新啟動 Windows。在命令提示字元或 PowerShell 中，`nvidia-smi` 必須列出每一張卡，且驅動程式版本為 580 或更新。
+
+</Step>
+<Step>
+
+### 安裝 WSL 與 Ubuntu
+
+以系統管理員身分開啟命令提示字元或 PowerShell（在開始功能表中對它按右鍵，選擇**以系統管理員身分執行**），然後執行：
+
+```text
+wsl --install
+```
+
+如果電腦還沒有 WSL，第一次執行只會安裝 WSL 並要求重新開機；重新開機後再執行一次 `wsl --install`，這次才會安裝 Ubuntu。接著 Ubuntu 會要求你建立使用者名稱與密碼，只用於 Ubuntu。用 `wsl -l -v` 檢查：Ubuntu 的 `VERSION` 欄必須是 `2`。
+
+</Step>
+<Step>
+
+### 開啟 Ubuntu
+
+接下來的指令都在 **Ubuntu**（從開始功能表開啟）中執行，不是在命令提示字元或 PowerShell。在 Ubuntu 視窗中按右鍵貼上，`Ctrl-V` 無法貼上。確認 `nvidia-smi` 列出的顯示卡與 Windows 中相同。
+
+不要在 Ubuntu 裡安裝 NVIDIA 驅動程式（例如用 `ubuntu-drivers` 或 `apt install nvidia-…`）：WSL 已經在使用 Windows 驅動程式，再裝一個會讓它無法運作。
+
+</Step>
+<Step>
+
+### 下載並開始挖礦
+
+在 Ubuntu 中依照[下載](/zh/nodes/atveno-miner#下載)（選 **Linux** 分頁）與[開始挖礦](/zh/nodes/atveno-miner#開始挖礦)操作，按 `Ctrl-C` 停止。不回報風扇轉速的卡（例如許多筆電）在 `Fan` 欄會顯示 `-`，不影響挖礦。
+
+</Step>
+</Steps>
+
+## 保持執行
+
+- 挖礦期間保持 Ubuntu 視窗開啟，可以縮小。關閉視窗會停止礦工，即使是用 `nohup` 啟動的也一樣。
+- 避免 Windows 進入睡眠：在**設定 → 系統 → 電源**（筆電為**電源與電池**）中，把插電時進入睡眠的時間設為**永不**。
+- Windows 重新啟動後（例如更新後），開啟 Ubuntu 再執行一次挖礦指令。
+
+## Windows 常見問題
+
+| 症狀 | 處理方式 |
+| --- | --- |
+| `wsl --install` 出現 `0x80370102` 或與虛擬化有關的訊息 | 在 BIOS 或 UEFI 設定中開啟 Intel VT-x、AMD-V 或 SVM，再執行一次 `wsl --install` |
+| 無法辨識 `wsl` | Windows 版本太舊；安裝 Windows 更新，或升級到 Windows 11 |
+| Ubuntu 中出現 `nvidia-smi: command not found` 或 `cuda gpu backend requires NVIDIA driver library libcuda.so.1` | 更新 Windows 的 NVIDIA 驅動程式，在命令提示字元或 PowerShell 中依序執行 `wsl --update` 與 `wsl --shutdown`，再重新開啟 Ubuntu |
+| `version 'GLIBC_2.34' not found` | WSL 中的 Ubuntu 舊於 22.04。在命令提示字元或 PowerShell 中執行 `wsl --install -d Ubuntu-24.04`，之後從開始功能表使用 **Ubuntu 24.04** |
+
+其他問題見[排錯](/zh/nodes/connection/troubleshooting)。

@@ -1,0 +1,58 @@
+---
+title: "什麼是 Atveno"
+description: "Atveno 是採用 PoDW 共識、相容 EVM 的獨立 Layer 1 公鏈。本頁介紹它的設計重點與目前的技術基線。"
+---
+
+<Actions>
+  <Action href="/zh/build" primary>快速開始</Action>
+  <Action href="/zh/nodes">開始挖礦</Action>
+</Actions>
+
+## 選擇你的路徑
+
+<Cards>
+  <Card icon={<Code />} title="在 Atveno 上開發" href="/zh/build">用 Solidity 與常見的 EVM 錢包、開發工具連線測試網、傳送交易並部署智能合約。</Card>
+  <Card icon={<Pickaxe />} title="挖礦" href="/zh/nodes">用 atveno-miner 以 NVIDIA GPU 或 CPU 參與 TensynHash 挖礦。</Card>
+  <Card icon={<Server />} title="執行節點" href="/zh/nodes/node-roles">選擇節點角色，安裝、啟動並監控 atvenod。</Card>
+  <Card icon={<BookOpen />} title="了解協議" href="/zh/learn">PoDW 共識、TensynHash、區塊獎勵與交易確認如何運作。</Card>
+</Cards>
+
+## 概要
+
+Atveno 是一條獨立公鏈，有自己的共識 PoDW（Proof of Dyadic Work）、經濟模型與鏈規範。PoDW 是一種工作量證明機制，採用 TensynHash 演算法。哪些區塊有效、獎勵如何計算，都由鏈規範與共識規則決定，每個節點依同一套規則獨立驗證。
+
+TensynHash 包含 AI 相關運算，以及在經典硬體上模擬的五量子位元線路 QM5。每個節點都會重新計算這份工作。Light 驗證端 `atveno-lightd` 向多個證明提供方取得證據並在本地驗證，不必信任單一 RPC。這些設計見[技術設計](/zh/intro/design)。
+
+在執行層，Atveno 相容 EVM 與標準 JSON-RPC。常見的錢包與開發工具需要針對 Atveno 做一些設定，見 [EVM 相容性](/zh/build/differences)。
+
+## 技術基線
+
+| 項目 | 目前實作 |
+| --- | --- |
+| 節點客戶端 | `atvenod`：同步、驗證、執行區塊並提供 RPC |
+| 共識 | [PoDW](/zh/learn/consensus)，依累計難度選鏈；有效的旁支區塊可作為叔塊收錄，並可依鏈規範獲得獎勵 |
+| 工作演算法 | [TensynHash](/zh/learn/tensynhash)：A-hash、T-bridge、V-hash 三個階段；T-bridge（含 QM5）只用整數運算 |
+| 演算法升級 | 鏈規範按區塊高度劃分[時期](/zh/learn/tensynhash/upgrades)，在約定高度升級參數，不必重置鏈 |
+| 鏈身分 | Chain ID、創世哈希與政策哈希共同確定，節點設定無法改寫 |
+| 輕驗證 | [`atveno-lightd`](/zh/learn/light) 要求多個證明提供方一致，並在本地驗證區塊頭與證明 |
+| 執行環境 | 相容 EVM，見 [EVM 相容性](/zh/build/differences) |
+| 對外介面 | 標準 JSON-RPC，另有 [Atveno 自訂方法](/zh/reference/atveno-methods)（區塊獎勵、節點狀態、證據協議） |
+
+更多細節見[技術設計](/zh/intro/design)與[架構概覽](/zh/learn)。
+
+## 鏈規則與節點設定分開
+
+Atveno 把設定嚴格分成兩類：
+
+- **鏈定義參數**：Chain ID、EVM 規則、TensynHash 的啟用高度與參數、最低難度、獎勵參數等，寫在鏈規範中，節點設定無法改變。
+- **節點執行參數**：監聽位址、儲存模式等，由營運者在啟動時選擇。
+
+執行參數只決定節點「怎麼跑」；任何營運者都無法透過自己的設定改寫鏈的共識、經濟或有效性規則。
+
+## 主要程式
+
+<Cards>
+  <Card icon={<Server />} title="atvenod">全節點：同步、驗證、執行區塊並提供 RPC。</Card>
+  <Card icon={<Pickaxe />} title="atveno-miner">TensynHash 礦工，支援 NVIDIA GPU 與 CPU。</Card>
+  <Card icon={<Fingerprint />} title="atveno-lightd">Light 驗證端：從多個證明提供方取得證據並在本地驗證。</Card>
+</Cards>

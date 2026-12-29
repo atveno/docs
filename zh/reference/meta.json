@@ -1,0 +1,18 @@
+{
+  "title": "參考",
+  "description": "JSON-RPC、自訂方法、錯誤碼與資料結構",
+  "root": true,
+  "pages": [
+    "---JSON-RPC---",
+    "index",
+    "methods",
+    "limits",
+    "---Atveno---",
+    "atveno-methods",
+    "---錯誤與資料---",
+    "errors",
+    "data-structures",
+    "---工具---",
+    "cli"
+  ]
+}

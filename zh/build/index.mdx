@@ -1,0 +1,249 @@
+---
+title: "快速開始"
+description: "準備錢包、連線 Atveno 測試網、取得測試代幣、傳送第一筆交易，並部署與呼叫一個簡單的智能合約。"
+---
+
+## 1. 開始使用 Atveno
+
+本章帶你從準備錢包開始，依次完成連線 Atveno 測試網、取得測試代幣、傳送第一筆交易，以及部署和呼叫一個簡單的智能合約。
+
+Atveno 提供相容 EVM 的執行環境與標準 JSON-RPC 介面，開發時要注意的地方見 [EVM 相容性](/zh/build/differences)。本章透過瀏覽器錢包和 Remix IDE 示範操作，使用測試網的公開 RPC，無需先自行部署節點。
+
+完成本章後，你將能夠：
+
+- 在錢包中新增並切換到 Atveno 測試網路。
+- 查詢帳戶餘額，使用測試網原生代幣支付交易費用。
+- 傳送一筆轉帳，並核對交易的執行結果。
+- 編譯、部署智能合約，完成一次讀取和一次寫入。
+
+<Callout title="網路參數">
+  公開測試網的網路名稱為 `Atveno Testnet`，Chain ID 為 `20261117`，RPC URL 為 `https://rpc-testnet.atveno.ai`，原生代幣符號為 `ATV`。測試 ATV 可到[水龍頭](https://faucet.atveno.ai)領取，鏈上資料可到[區塊瀏覽器](https://scan.atveno.ai)查詢；建議確認數將另行公佈於[網路資訊](/zh/intro/network)。
+</Callout>
+
+## 2. 開發前準備
+
+### 準備工具與帳戶
+
+| 準備項 | 用途與要求 |
+| --- | --- |
+| 桌面瀏覽器 | 能執行所選錢包擴充功能，並開啟 Remix IDE |
+| EVM 瀏覽器錢包 | 支援自訂網路、本地簽名，以及傳統或 EIP-1559 交易 |
+| 測試帳戶 | 準備一個由自己控制的普通 EVM 帳戶，用於領取測試代幣、轉帳和部署合約 |
+| 測試網參數 | 取得正式公佈的網路名稱、Chain ID、HTTPS RPC 位址和原生代幣符號 |
+| Remix IDE | 在瀏覽器中編寫、編譯和部署本章範例合約 |
+
+本章以 MetaMask 瀏覽器擴充功能說明錢包操作，可從 [MetaMask 官方下載頁](https://metamask.com/download) 進入對應瀏覽器的擴充功能商店安裝。
+
+建立用於本章練習的測試帳戶，並妥善保管復原憑證。錢包負責在本地完成簽名；RPC、水龍頭和 Remix 均不需要你提供私鑰或助記詞。
+
+本章使用 [Remix IDE](https://remix.ethereum.org/) 完成合約操作，無需安裝 Node.js、Hardhat 或 Foundry。第 3 節的命令列檢查是可選步驟，執行時需要本機具備 `curl`。
+
+### 了解操作中的三種識別碼
+
+- **帳戶位址**：用來識別收款帳戶或發起操作的帳戶，字首為 `0x`，後接 40 位十六進位字元。
+- **交易哈希**：用於查詢某筆交易。提交交易後，請儲存錢包顯示的完整哈希。
+- **合約位址**：合約部署成功後產生的位址，用於後續讀取和呼叫該合約。
+
+收款時提供帳戶位址；查詢交易時使用交易哈希；呼叫已部署合約時使用合約位址。
+
+## 3. 連線 Atveno 測試網
+
+### 取得網路設定
+
+新增網路前，請先備妥以下設定，也可以在[網路資訊](/zh/intro/network)查看。
+
+| 設定項目 | 值 | 用途 |
+| --- | --- | --- |
+| 網路名稱 | `Atveno Testnet` | 在錢包中識別測試網路 |
+| Chain ID 十進位值 | `20261117` | 設定錢包並核對交易簽名使用的鏈識別碼 |
+| HTTPS RPC URL | `https://rpc-testnet.atveno.ai` | 查詢鏈上資料並提交已簽名交易 |
+| 原生代幣符號 | `ATV` | 在錢包中顯示餘額及手續費單位 |
+| 區塊瀏覽器 URL（選填） | `https://scan.atveno.ai` | 查詢帳戶、區塊、交易和合約 |
+
+這些參數必須屬於同一測試網路。本地開發環境的範例 Chain ID、連接埠和位址，僅適用於對應開發環境；請使用正式公佈的測試網設定。
+
+### 可選：檢查 RPC 的鏈識別碼
+
+執行以下唯讀請求，確認 RPC 屬於 Atveno 測試網：
+
+```bash
+export ATVENO_RPC_URL=https://rpc-testnet.atveno.ai
+curl --silent --show-error --fail \
+  --connect-timeout 10 --max-time 20 \
+  --request POST "$ATVENO_RPC_URL" \
+  --header 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}'
+```
+
+正常回應中的 `result` 是十六進位的 Chain ID，應為 `"0x13528fd"`（十進位 20261117）。
+
+該請求不需要連線錢包或簽名。請求失敗時，先檢查 URL 與本機的網路連線；回傳的 Chain ID 不一致時，請核對端點和網路設定後再繼續。
+
+## 4. 設定錢包與網路
+
+### 新增自訂網路
+
+以下以 MetaMask 瀏覽器擴充功能為例。不同版本的介面文字可能略有差異，手動新增流程可參閱 [MetaMask 官方網路設定說明](https://support.metamask.com/configure/networks/how-to-add-a-custom-network-rpc)。
+
+1. 開啟並解鎖錢包，進入網路管理頁面。
+2. 選擇新增自訂網路。
+3. 按第 3 節已確認的設定，填寫網路名稱、HTTPS RPC URL、十進位 Chain ID 和原生代幣符號。
+4. 區塊瀏覽器 URL 為選填，可填入 `https://scan.atveno.ai`。
+5. 儲存設定，並切換到剛新增的 Atveno 測試網路。
+6. 確認目前選取的帳戶是第 2 節準備的測試帳戶。
+
+### 核對設定結果
+
+儲存後，請檢查：
+
+- 錢包目前的網路、Chain ID 和 RPC 位址與正式公佈的測試網設定一致。
+- 錢包顯示的是你的測試帳戶位址，且能夠完成餘額查詢。
+
+新帳戶尚未收到測試代幣時，餘額為零是正常情況。如果錢包持續顯示連線錯誤或餘額載入失敗，請先檢查 RPC 連通性，再進入領幣步驟。
+
+新增自訂網路無需支付鏈上交易費用。
+
+## 5. 取得測試代幣
+
+測試網原生代幣 ATV 用於支付本章轉帳、合約部署和合約寫入的 Gas 費用，可到 [Atveno 測試網水龍頭](https://faucet.atveno.ai) 領取。領取後，請保留足夠餘額完成後續操作。
+
+### 領取與核對到帳
+
+領取流程如下：
+
+1. 在錢包中切換到 Atveno 測試網路，複製測試帳戶的完整收款位址。
+2. 開啟 [Atveno 測試網水龍頭](https://faucet.atveno.ai)，貼上該位址；已安裝瀏覽器錢包時，也可以按「使用我的錢包」帶入。
+3. 完成人機驗證後，按下領取按鈕。
+4. 頁面會顯示發放交易的哈希，交易入塊後顯示「已確認」。
+5. 重新整理錢包餘額，確認測試 ATV 已到帳。
+
+每個位址在冷卻時間內只能領取一次；太早重試時，頁面會顯示還需等待多久。
+
+後續步驟需要測試 ATV；其他代幣無法用來支付 Gas。
+
+## 6. 完成第一筆交易
+
+本節傳送一筆測試網原生代幣轉帳。請準備一個自己控制的第二收款帳戶，或其他確認能接收該代幣的帳戶位址。
+
+### 傳送轉帳
+
+1. 在錢包中選取已獲得測試代幣的帳戶，確認目前網路為 Atveno 測試網。
+2. 選擇傳送功能，並選擇該測試網的原生代幣。
+3. 填寫收款位址，核對完整位址。
+4. 輸入一筆小額轉帳金額，保留足夠餘額支付手續費及後續合約操作費用。
+5. 檢視錢包根據目前網路給出的費用估算，核對網路、收款位址、金額與總費用。
+6. 確認後由錢包簽名並廣播交易，儲存交易哈希。
+7. 在錢包的交易記錄中檢視執行狀態。
+
+錢包操作細節可參閱 [MetaMask 官方傳送說明](https://support.metamask.com/manage-crypto/move-crypto/send/how-to-send-tokens-from-your-metamask-wallet)。費用會隨目前鏈狀態變化，請使用錢包和 RPC 的即時估算。
+
+### 核對交易結果
+
+交易哈希可用於追蹤提交結果。完成轉帳還需要確認該交易已經入塊、執行成功，並核對收款帳戶餘額變化。在[區塊瀏覽器](https://scan.atveno.ai)搜尋交易哈希，就能查看這些資訊。
+
+也可以向同一測試網 RPC 提交以下 JSON-RPC 請求，將佔位符替換為實際交易哈希：
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "eth_getTransactionReceipt",
+  "params": ["【替換為實際交易哈希】"]
+}
+```
+
+| 查詢結果 | 含義與下一步 |
+| --- | --- |
+| 回執中的 `status` 為 `0x1` | 依該 RPC 目前回報的鏈狀態，交易已入塊並執行成功；繼續核對收款位址和金額 |
+| 回執中的 `status` 為 `0x0` | 交易已入塊但執行失敗；失敗交易仍可能消耗 Gas，需檢視錯誤原因 |
+| `result` 為 `null` | 該 RPC 暫未回傳回執；檢查錢包狀態、所查詢的網路和節點同步情況，交易可能仍在等待入塊 |
+
+Atveno 使用 PoDW 共識，確認是機率性的，已入塊交易仍需後續區塊確認，見[交易確認與鏈重組](/zh/learn/finality)。
+
+### 常見問題
+
+| 現象 | 優先檢查 |
+| --- | --- |
+| 餘額不足 | 餘額是否足以覆蓋轉帳金額與手續費，持有的是否為該網路原生代幣 |
+| 交易長時間等待 | 目前網路出塊狀態、RPC 連通性、錢包中的待處理交易及費用設定 |
+| 查不到交易 | 錢包與查詢工具是否使用同一測試網，交易哈希是否完整，廣播是否成功 |
+
+## 7. 部署第一個智能合約
+
+本節使用 Remix 部署 `HelloAtveno`。該合約儲存一個整數，你可以先讀取初始值，再透過交易修改它。
+
+開始前，請確認測試帳戶的原生代幣足以支付合約部署和一次寫入交易。
+
+### 建立合約檔案
+
+1. 在安裝了錢包擴充功能的瀏覽器中開啟 [Remix IDE](https://remix.ethereum.org/)。
+2. 在檔案總管中建立 `contracts/HelloAtveno.sol`。
+3. 將以下程式碼完整複製到檔案中：
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.38;
+
+contract HelloAtveno {
+    uint256 private storedNumber;
+
+    function setNumber(uint256 newNumber) external {
+        storedNumber = newNumber;
+    }
+
+    function getNumber() external view returns (uint256) {
+        return storedNumber;
+    }
+}
+```
+
+`getNumber()` 讀取目前數值，`setNumber()` 修改數值。該示範合約允許任何位址呼叫 `setNumber()`，僅用於練習部署與互動。
+
+### 設定並編譯
+
+開啟 Solidity 編譯器面板，使用以下設定：
+
+| 編譯設定 | 本例使用值 |
+| --- | --- |
+| Solidity 編譯器 | `0.8.38` 穩定版，與原始碼宣告保持一致 |
+| EVM Version | `london`，在進階編譯設定中明確選擇 |
+| Optimizer | 開啟 |
+| Optimization runs | `200` |
+| viaIR | 關閉 |
+
+編譯器版本決定用哪一版 Solidity 編譯，EVM 目標決定產生哪一套指令。Atveno 的合約必須明確選擇 `london`；較新的 EVM 目標可能產生鏈不支援的指令，例如 `PUSH0`。設定說明見 [Solidity 編譯器文件](https://docs.soliditylang.org/en/latest/using-the-compiler.html) 和 [Remix 編譯設定說明](https://remix-ide.readthedocs.io/en/latest/compile.html)。
+
+點選編譯 `HelloAtveno.sol`，處理編譯器報告的錯誤，並在編譯詳細資訊中核對實際 `evmVersion` 為 `london`。固定版本的編譯器可在 [Solidity 官方編譯器列表](https://binaries.soliditylang.org/bin/list.json) 中查詢。
+
+### 連線錢包並部署
+
+1. 開啟 Remix 的 **Deploy & Run Transactions** 面板。
+2. 將執行環境設為 **Browser Extension**，選擇已安裝的錢包，並授權連線測試帳戶。
+3. 核對錢包目前的網路為 Atveno 測試網，Remix 中的帳戶位址與測試帳戶一致。
+4. 選擇 `HelloAtveno` 合約。本例沒有建構函式參數，隨部署傳送的 **Value** 保持為 `0`。
+5. 點選 **Deploy**，在錢包彈出視窗中檢視網路和費用，然後確認部署交易。
+6. 儲存部署交易哈希，等待其入塊並確認回執狀態為 `0x1`。
+7. 從成功回執的 `contractAddress` 或 Remix 的已部署實例中取得合約位址並儲存。
+
+瀏覽器錢包連線與部署操作見 [Remix 官方部署說明](https://remix-ide.readthedocs.io/en/latest/run.html)。請選擇連線實際錢包的環境；Remix VM 中的本地練習狀態與 Atveno 測試網互不相通。
+
+### 讀取和修改合約狀態
+
+在 Remix 的已部署合約列表中展開 `HelloAtveno`：
+
+1. 呼叫 `getNumber()`。新部署實例的初始回傳值應為 `0`。
+2. 在 `setNumber()` 的輸入框中填寫 `42`，發起呼叫，並在錢包中確認交易。
+3. 等待這筆寫入交易入塊、回執狀態為 `0x1` 後，再次呼叫 `getNumber()`，核對最新回傳值。
+
+本例的 `view` 方法在 Remix 中透過唯讀 RPC 呼叫，無需提交交易或支付鏈上 Gas；修改數值需要傳送交易並支付 Gas。操作方式見 [Remix 合約互動說明](https://remix-ide.readthedocs.io/en/latest/udapp.html)。由於範例允許公開寫入，其他位址後續呼叫 `setNumber()` 也會改變讀到的數值。
+
+完成後，儲存原始碼、ABI、編譯器版本、編譯設定、合約位址，以及部署和寫入交易哈希，便於後續重新載入合約或找出問題。
+
+### 常見部署問題
+
+| 現象 | 優先檢查 |
+| --- | --- |
+| 編譯後部署失敗，提示無效指令 | 確認 EVM Version 為 `london`，重新編譯後再部署 |
+| 無法估算 Gas 或餘額不足 | 檢查測試網原生代幣餘額、RPC 可用性和錢包錯誤資訊，再決定是否重試 |
+| 部署成功但查不到合約 | 核對查詢網路、部署交易回執狀態和合約位址；需要時使用 `eth_getCode` 配合 `latest` 查詢程式碼 |
+| 讀取合約時區塊標籤不受支援 | 使用 `latest` 或明確的區塊號，見 [RPC 行為](/zh/build/differences/rpc) |

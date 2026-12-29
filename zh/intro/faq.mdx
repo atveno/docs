@@ -1,0 +1,80 @@
+---
+title: "常見問題"
+description: "關於網路、開發、挖礦與參與的常見問題。"
+---
+
+## 網路
+
+### Atveno 是什麼樣的區塊鏈？
+
+一條獨立公鏈，有自己的共識 PoDW（Proof of Dyadic Work）與經濟模型。PoDW 是一種工作量證明機制，工作演算法是 TensynHash。執行層相容 EVM。詳見[什麼是 Atveno](/zh/intro)。
+
+### 「量子友好」是什麼意思？需要量子電腦嗎？
+
+不需要。量子友好指 TensynHash 內的 QM5：一個在一般經典硬體上以整數運算模擬的五量子位元線路。它不代表量子加速，也不是抗量子密碼學。見[三個階段](/zh/learn/tensynhash/stages)。
+
+### 公開測試網上線了嗎？Chain ID 與 RPC 位址是什麼？
+
+公開測試網已經上線。Chain ID 為 `20261117`，HTTPS RPC 為 `https://rpc-testnet.atveno.ai`；其他連線資訊見[網路資訊](/zh/intro/network)，請只使用那裡公佈的數值。
+
+### 測試網會重置嗎？
+
+可能升級或重置，重置後餘額歸零。
+
+### 怎麼取得測試幣？
+
+到 [Atveno 測試網水龍頭](https://faucet.atveno.ai) 領取測試 ATV。
+
+### 可以自己執行節點加入測試網嗎？
+
+節點程式 `atvenod` 發佈後就可以。執行節點是公開測試網的一部分，安裝與設定見[安裝與啟動節點](/zh/nodes/install)。
+
+### 交易要等幾個確認才算完成？
+
+Atveno 的確認是機率性的，確認越多越難被重組推翻。建議確認數將另行公佈，判斷方式見[交易確認與鏈重組](/zh/learn/finality)。
+
+## 開發
+
+### 可以用常見的 EVM 錢包與開發工具嗎？
+
+可以，但要先針對 Atveno 設定。MetaMask 等錢包、Hardhat、Foundry、ethers.js 與 viem 都使用標準的 JSON-RPC。請設定網路參數，並把 EVM 編譯目標設為 `london`，見[編譯與部署合約](/zh/build/contracts)。其他要調整的地方見 [EVM 相容性](/zh/build/differences)。
+
+### 為什麼合約部署失敗，或執行到一半就停止？
+
+最常見的原因是合約以較新的 EVM 版本為目標編譯，用到了 `PUSH0` 等 Atveno 沒有的操作碼，執行時會以 `NotActivated` 停止。Solidity 0.8.20 起的預設目標會產生 `PUSH0`，請明確設定 `evm_version = "london"`。
+
+### 為什麼不能用 `safe` 與 `finalized` 區塊標籤？
+
+這兩個標籤假設有確定性最終性，PoDW 不提供，因此 Atveno 的 RPC 會拒絕它們並回傳錯誤，見[錯誤碼](/zh/reference/errors)。請使用 `latest` 或明確的區塊號，並另外依確認數判斷。
+
+### 可以在常見位址使用 CREATE2 工廠或 Multicall3 嗎？
+
+可以。它們已預先部署在公開測試網的常見位址，可以直接使用。其他依賴無金鑰部署的合約不能照搬，因為 Atveno 拒絕不帶 Chain ID 的舊式交易，請改用一般交易部署，見[無金鑰部署與 Multicall3](/zh/build/differences/keyless-deployments)。
+
+### 公開 RPC 提供哪些方法？
+
+錢包與應用常用的標準查詢與交易提交方法，清單見[開放的方法](/zh/reference/methods)。交易請在本地簽名後提交。
+
+## 挖礦
+
+### 用什麼挖礦？
+
+使用 `atveno-miner`，以 NVIDIA 顯示卡或 CPU 挖 TensynHash。預先建置的 Linux 與 Mac 執行檔發佈在 [GitHub Releases](https://github.com/atveno/atveno-miner/releases)，安裝與設定見[使用 atveno-miner](/zh/nodes/atveno-miner)。挖礦入口位址將另行公佈於[網路資訊](/zh/intro/network)。
+
+### 需要什麼顯示卡？
+
+NVIDIA RTX 20 系列或更新，需求見[用 NVIDIA GPU 挖礦](/zh/nodes/atveno-miner/gpu)。沒有 NVIDIA 顯示卡時也可以用 CPU 挖礦，見[開始挖礦](/zh/nodes/atveno-miner#開始挖礦)。
+
+### 區塊獎勵怎麼分配？
+
+每個區塊的獎勵只支付給區塊頭中的單一受益人，見[區塊獎勵與手續費](/zh/learn/rewards)。獎勵數額與發行規則將隨網路參數一併公佈。
+
+## 參與
+
+### 如何參加算力先鋒計畫？
+
+[算力先鋒計畫](/zh/nodes/compute-pioneer)是以 NVIDIA GPU 參與網路的先導測試，參與需在 [Atveno 官網](https://atveno.ai/pioneer/apply)提交申請。
+
+### 發現問題要怎麼回報？
+
+一般錯誤見[錯誤回報](/zh/participate/bug-reports)。可被利用的安全漏洞請不要公開張貼，依[安全問題回報](/zh/participate/security)私下回報。

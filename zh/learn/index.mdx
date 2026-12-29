@@ -1,0 +1,46 @@
+---
+title: "架構概覽"
+description: "Atveno 客戶端的組成、交易與挖礦的處理路徑，以及部署角色、儲存模式與 Light 三個彼此獨立的維度。"
+---
+
+Atveno 的節點客戶端 `atvenod` 包含交易池、EVM 執行、P2P 網路與資料儲存，以及 PoDW 共識、區塊獎勵、TensynHash 與資料恢復等鏈的核心邏輯。下圖是各元件之間的關係。
+
+<Diagram>
+  <DiagramGrid cols={3}>
+    <DiagramNode>錢包與應用</DiagramNode>
+    <DiagramNode sub="atveno-miner">礦工</DiagramNode>
+    <DiagramNode>P2P 對等節點</DiagramNode>
+    <DiagramArrow />
+    <DiagramArrow label="stratum" />
+    <DiagramArrow both rows={3} />
+    <DiagramNode>RPC 端點</DiagramNode>
+    <DiagramNode>挖礦入口</DiagramNode>
+    <DiagramArrow />
+    <DiagramArrow />
+    <DiagramNode span={3} sub="atvenod" accent>全節點</DiagramNode>
+  </DiagramGrid>
+</Diagram>
+
+## 交易如何上鏈
+
+1. 錢包或應用在本地簽名交易，再以 `eth_sendRawTransaction` 提交到 RPC。
+2. 節點檢查交易類型、簽名、Chain ID、nonce、費用與餘額，接收進交易池。
+3. 節點從交易池挑選交易、執行並組成候選區塊。
+4. 礦工針對候選區塊搜尋 TensynHash 工作，提交解；節點重新計算完整的工作證明，並驗證區塊內容與執行結果。
+5. 有效區塊依累計難度參與選鏈，成為規範鏈的一部分。
+
+從 P2P 收到的區塊也走同樣的完整驗證。礦工提交的解或對等節點廣播的區塊哈希，都不能取代對完整區塊的檢查。
+
+## 礦工連線到挖礦入口
+
+`atveno-miner` 連線到挖礦入口，不需要自行執行節點，見[挖礦概覽](/zh/nodes)。
+
+## 三個彼此獨立的維度
+
+| 維度 | 選項 | 決定什麼 |
+| --- | --- | --- |
+| 部署角色 | `core`、`sentry`、`public-rpc`、`bootnode` | 節點怎麼連線、對外提供什麼服務 |
+| 儲存模式 | Archive、PrunedFull | 保留多少歷史資料，影響歷史查詢與證明的範圍 |
+| Light | 獨立的 `atveno-lightd` | 不保存完整狀態，從多個證明提供方取得證據並在本地驗證 |
+
+不論角色與儲存模式為何，每個全節點都依同一套鏈規則驗證區塊；角色名稱不代表可以跳過驗證。詳見[節點角色與儲存模式](/zh/nodes/node-roles)。

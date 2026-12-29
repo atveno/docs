@@ -1,0 +1,14 @@
+{
+  "title": "Get Involved",
+  "description": "Community, feedback, and bug and security reports",
+  "root": true,
+  "pages": [
+    "---Overview---",
+    "index",
+    "community",
+    "---Reports & feedback---",
+    "feedback",
+    "bug-reports",
+    "security"
+  ]
+}

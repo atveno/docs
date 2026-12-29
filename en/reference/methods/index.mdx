@@ -1,0 +1,16 @@
+---
+title: "Open Methods"
+description: "The JSON-RPC methods the public RPC supports, grouped by purpose."
+---
+
+The public RPC supports the JSON-RPC methods in the groups below; the WebSocket endpoint also supports `eth_subscribe` and `eth_unsubscribe`. Each group of methods is listed on a child page of this section. Commonly used methods have their own pages with parameters, return values and examples.
+
+<Cards>
+  <Card icon={<Network />} title="Chain and Node" href="/en/reference/methods/chain">Chain ID, sync status and client version.</Card>
+  <Card icon={<Blocks />} title="Blocks" href="/en/reference/methods/blocks">Query blocks, headers, receipts, ommers and block rewards.</Card>
+  <Card icon={<Wallet />} title="Accounts and State" href="/en/reference/methods/state">Query balances, nonces, code, storage and proofs.</Card>
+  <Card icon={<Coins />} title="Transactions" href="/en/reference/methods/transactions">Submit and look up transactions and receipts.</Card>
+  <Card icon={<Cpu />} title="Execution and Fees" href="/en/reference/methods/execution">Simulate execution, estimate gas and get fee references.</Card>
+  <Card icon={<Hash />} title="Logs and Filters" href="/en/reference/methods/logs">Query logs and create and read filters.</Card>
+  <Card icon={<Globe />} title="WebSocket Subscriptions" href="/en/reference/methods/subscriptions">Subscription methods and supported types on the WebSocket endpoint.</Card>
+</Cards>

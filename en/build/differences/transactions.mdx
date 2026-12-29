@@ -1,0 +1,13 @@
+---
+title: "Transaction Rules"
+description: "The transactions the transaction pool and block execution accept and reject."
+---
+
+Both the transaction pool and block execution enforce these rules; a block that includes a rejected transaction is invalid.
+
+| Accepted | Rejected |
+| --- | --- |
+| Type 0 (legacy) with an EIP-155 Chain ID | Legacy transactions without a Chain ID (pre-EIP-155) |
+| Type 1 (EIP-2930 access list) | Any Chain ID other than this chain's |
+| Type 2 (EIP-1559 dynamic fee) | High-S signatures |
+| | Type 3 (blob) and type 4 (EIP-7702) |

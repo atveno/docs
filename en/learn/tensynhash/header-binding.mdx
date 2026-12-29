@@ -1,0 +1,14 @@
+---
+title: "Header Binding"
+description: "Where the two nonces sit in the block header, and how the input P is computed."
+---
+
+TensynHash places its two nonces in the `nonce` and `mixHash` fields of the Atveno block header:
+
+| Header bytes | TensynHash value |
+| --- | --- |
+| `nonce[0..8]` | Raw `nonce_v`, with no byte-order conversion |
+| `mixHash[0..8]` | Raw `nonce_a` |
+| `mixHash[8..32]` | All zero |
+
+Non-zero padding is a seal error, so the block hash cannot change without new work. The input P is computed with BLAKE3 from the complete header and the block timestamp under the `ATVHASH` domain tag; any change to the header or timestamp changes P. `ATVHASH` is a consensus byte constant; changing it would change every result.

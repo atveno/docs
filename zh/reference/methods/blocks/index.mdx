@@ -1,0 +1,14 @@
+---
+title: "區塊"
+description: "查詢區塊、區塊頭、回執、叔塊與區塊獎勵的方法。"
+---
+
+| 方法 | 說明 |
+| --- | --- |
+| [`eth_getBlockByNumber`](/zh/reference/methods/blocks/eth-getblockbynumber)、`eth_getBlockByHash` | 區塊與其交易 |
+| `eth_getHeaderByNumber`、`eth_getHeaderByHash` | 區塊頭 |
+| `eth_getBlockReceipts` | 區塊內所有回執 |
+| `eth_getBlockTransactionCountByNumber`、`eth_getBlockTransactionCountByHash` | 區塊內交易數 |
+| `eth_getUncleByBlockNumberAndIndex`、`eth_getUncleByBlockHashAndIndex` | 被收錄的叔塊 |
+| `eth_getUncleCountByBlockNumber`、`eth_getUncleCountByBlockHash` | 叔塊數 |
+| `eth_getBlockReward` | 區塊實際發放的獎勵，見 [Atveno 自訂方法](/zh/reference/atveno-methods/eth-getblockreward) |

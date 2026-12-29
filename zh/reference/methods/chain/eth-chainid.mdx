@@ -1,0 +1,36 @@
+---
+title: "eth_chainId"
+description: "回傳目前鏈的 Chain ID。"
+---
+
+回傳節點所在鏈的 Chain ID（十六進位）。錢包用它核對網路；簽名交易時必須帶上相同的 Chain ID（EIP-155），否則交易會被拒絕。公開測試網的 Chain ID 是 `20261117`（`0x13528fd`），見[網路資訊](/zh/intro/network)。
+
+## 參數
+
+無。
+
+## 回傳
+
+<Params>
+  <Param name="result" type="QUANTITY">Chain ID。</Param>
+</Params>
+
+## 範例
+
+```bash tab="請求"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_chainId", "params": []}'
+```
+
+```json tab="回應"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": "0x13528fd"
+}
+```
+
+## 注意事項
+
+- `net_version` 回傳的是十進位字串形式的網路 ID，不能代替 `eth_chainId` 用於簽名。

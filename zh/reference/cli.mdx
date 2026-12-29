@@ -1,0 +1,56 @@
+---
+title: "CLI 指令"
+description: "atvenod、atveno-miner、atveno-lightd 與 atveno-rpc-gateway 的指令與參數。"
+---
+
+各程式都可以用 `--help` 列出完整參數，用 `--version` 查看版本與對應的原始碼提交。本頁列出最常用的部分。目前已發佈的是 `atveno-miner`，其他程式的發佈時間待公佈。
+
+## atvenod
+
+| 子指令 | 用途 |
+| --- | --- |
+| `node` | 啟動全節點 |
+| `health check` | 檢查一個或多個節點是否就緒，見[安裝與啟動節點](/zh/nodes/install#確認節點已就緒) |
+| `snapshot export`、`snapshot import` | 匯出（節點需停止）與匯入資料目錄快照 |
+| `snapshot physical-restore-check` | 檢查快照能否還原，不寫入目標 |
+| `snapshot migrate-pruned` | 把 Archive 快照離線轉換成 PrunedFull 資料目錄 |
+| `snapshot portable export`、`import`、`verify` | 可攜式快照的匯出、匯入與驗證 |
+
+### `atvenod node` 常用參數
+
+| 參數 | 說明 |
+| --- | --- |
+| `--config <檔案>` | TOML 設定檔；命令列參數會覆寫其中的同名設定 |
+| `--check-config` | 只驗證最終生效的設定，不啟動節點、不寫入檔案 |
+| `--profile <設定組>` | `development`、`test`、`core`、`sentry`、`public-rpc`、`bootnode`、`archive` |
+| `--chain <名稱或檔案>` | 內建鏈名稱（如 `atveno-dev-tensynhash`）或鏈規範檔案 |
+| `--datadir <目錄>` | 資料目錄 |
+| `--node-role <角色>` | 永久網路必填，見[節點角色與儲存模式](/zh/nodes/node-roles) |
+| `--http.addr`、`--http.port` | HTTP RPC 監聽 |
+| `--gateway-ws.addr`、`--gateway-ws.port` | WebSocket RPC 監聽（僅 public-rpc） |
+| `--p2p.addr`、`--p2p.port` | P2P 監聽 |
+| `--discovery.addr`、`--discovery.port` | 節點發現監聽 |
+| `--disable-auth-server` | 關閉認證 RPC 介面；挖礦與 RPC 都用不到它，建議關閉 |
+| `--storage.mode`、`--storage.retention-blocks`、`--storage.max-reorg-depth` | 儲存模式與 PrunedFull 的保留範圍 |
+| `--mining-rpc`、`--trusted-mining-rpc` | 開啟挖礦介面（需同時設定） |
+| `--miner.fee-recipient`、`--miner.gaslimit`、`--miner.extradata`、`--miner.min-tip` | 出塊範本的受益人、Gas 上限、額外資料與最低小費 |
+| `--metrics <位址:連接埠>` | Prometheus 指標，只能監聽回送或私有位址 |
+| `--log-level`、`--log-format`、`--log-filter` | 日誌，見[監控與升級](/zh/nodes/monitoring#日誌) |
+| `--isolated-development-network` | 使用臨時資料庫並只監聽回送位址，僅供開發測試 |
+
+## atveno-miner
+
+TensynHash 礦工程式，以 NVIDIA GPU 或 CPU 透過挖礦入口挖礦；預先建置的 Linux 與 Mac 執行檔見 [GitHub Releases](https://github.com/atveno/atveno-miner/releases)。參數見[使用 atveno-miner](/zh/nodes/atveno-miner)與[挖礦連線](/zh/nodes/connection)。
+
+## atveno-lightd
+
+| 參數 | 說明 |
+| --- | --- |
+| `--config <檔案>` | 設定檔，預設 `/etc/atveno/light.toml` |
+| `--check-config` | 只檢查設定檔與鏈規範，不連線提供方、不綁定連接埠 |
+
+其餘設定都寫在設定檔中，見 [Light 驗證端](/zh/nodes/light-daemon)。
+
+## atveno-rpc-gateway
+
+公開 RPC 閘道，負責 TLS、請求准入與方法白名單，供營運者部署公開端點使用。它放行的方法與限制見[開放的方法](/zh/reference/methods)與[閘道限制](/zh/reference/limits)。

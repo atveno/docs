@@ -1,0 +1,13 @@
+---
+title: "交易"
+description: "提交與查詢交易、回執的方法。"
+---
+
+| 方法 | 說明 |
+| --- | --- |
+| [`eth_sendRawTransaction`](/zh/reference/methods/transactions/eth-sendrawtransaction) | 提交已簽名的交易，回傳交易哈希 |
+| `eth_getTransactionByHash` | 依哈希查詢交易 |
+| `eth_getTransactionByBlockNumberAndIndex`、`eth_getTransactionByBlockHashAndIndex` | 依區塊與位置查詢交易 |
+| `eth_getTransactionBySenderAndNonce` | 依傳送者與 nonce 查詢交易 |
+| `eth_getRawTransactionByHash`、`eth_getRawTransactionByBlockNumberAndIndex`、`eth_getRawTransactionByBlockHashAndIndex` | 交易的原始編碼 |
+| [`eth_getTransactionReceipt`](/zh/reference/methods/transactions/eth-gettransactionreceipt) | 已入塊交易的回執 |

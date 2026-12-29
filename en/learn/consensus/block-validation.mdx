@@ -1,0 +1,13 @@
+---
+title: "Block Validation"
+description: "What a node checks for every candidate block: the work proof, header, ommers and execution results."
+---
+
+For every candidate block, whether built locally, submitted by a miner or received over P2P, the node checks:
+
+1. **Work proof (seal)**: recomputes and verifies the complete PoDW work with the TensynHash rules that apply at that height.
+2. **Header**: the parent, timestamp, gas limit and the difficulty relative to the parent; the chain specification's minimum difficulty is always enforced.
+3. **Ommers**: whether the included ommers are eligible.
+4. **Execution results**: re-executes every transaction in the block and applies rewards, then checks that the state root, transactions root and receipts root match the header.
+
+Valid work is only one of these conditions; a block that fails any of the others is rejected.

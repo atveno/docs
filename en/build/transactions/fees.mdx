@@ -1,0 +1,26 @@
+---
+title: "Fees & Estimation"
+description: "How EIP-1559 fees are charged, and how to estimate gas and fees."
+---
+
+## Fees
+
+Atveno uses the EIP-1559 fee model:
+
+- **Base fee**: adjusted by the protocol according to the previous block's usage; every transaction pays it for the gas it actually uses, and it is **burned**.
+- **Priority fee**: an optional tip on top, paid to the block beneficiary.
+
+For a type 2 transaction, the effective price per gas is `min(maxFeePerGas, baseFee + maxPriorityFeePerGas)`; the part of `maxFeePerGas` above the effective price is not charged. For type 0 and 1 transactions, the part of `gasPrice` above the base fee counts as the priority fee.
+
+Gas usage includes EIP-2929 cold and warm access costs and EIP-3529's refund cap; see [Execution Rules](/en/build/differences/execution) for the full rules.
+
+## Estimating fees
+
+| Method | Purpose |
+| --- | --- |
+| `eth_estimateGas` | Estimate the gas a transaction needs |
+| `eth_gasPrice` | Current reference gas price |
+| `eth_maxPriorityFeePerGas` | Suggested priority fee |
+| `eth_feeHistory` | Base fees and priority fee percentiles of recent blocks |
+
+`eth_estimateGas` and `eth_call` simulate in the same environment as block execution, but an estimate does not guarantee success when the transaction is included: account and contract state can change between estimation and execution. The RPC caps the gas parameter of calls and estimates and returns `-32005` above the cap; limits will be announced separately on [Network Information](/en/intro/network).

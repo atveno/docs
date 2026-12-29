@@ -1,0 +1,49 @@
+---
+title: "eth_getTransactionReceipt"
+description: "查詢已入塊交易的回執。"
+---
+
+依交易哈希查詢回執，得知交易是否成功、用了多少 Gas 與產生的日誌。
+
+## 參數
+
+<Params>
+  <Param name="transactionHash" type="DATA，32 位元組" required>交易哈希。</Param>
+</Params>
+
+## 回傳
+
+<Params>
+  <Param name="result" type="Object | null">回執物件；交易尚未入塊或未知時為 `null`。範例節錄常用欄位。</Param>
+</Params>
+
+## 範例
+
+```bash tab="請求"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_getTransactionReceipt", "params": ["0x<交易哈希>"]}'
+```
+
+```json tab="回應"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "transactionHash": "0x<交易哈希>",
+    "blockNumber": "0x<區塊高度>",
+    "blockHash": "0x<區塊哈希>",
+    "status": "0x1",
+    "gasUsed": "0x<已用 Gas>",
+    "effectiveGasPrice": "0x<實際 Gas 價格>",
+    "contractAddress": null,
+    "logs": [],
+    "type": "0x2"
+  }
+}
+```
+
+## 注意事項
+
+- `status` 為 `0x1` 表示執行成功，`0x0` 表示失敗（已入塊並扣除手續費）。部署合約時，`contractAddress` 是新合約的位址。
+- 回執所在的區塊可能因鏈重組被取代，回執隨之改變或消失。依[交易確認與鏈重組](/zh/learn/finality)等待足夠的確認數後再視為完成。

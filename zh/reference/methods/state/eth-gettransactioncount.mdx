@@ -1,0 +1,40 @@
+---
+title: "eth_getTransactionCount"
+description: "查詢帳戶的 nonce（已送出的交易數）。"
+---
+
+回傳帳戶在指定區塊狀態下送出過的交易數，也就是下一筆交易應使用的 nonce。
+
+## 參數
+
+<Params>
+  <Param name="address" type="DATA，20 位元組" required>要查詢的帳戶位址。</Param>
+  <Param name="block" type="QUANTITY | TAG" required>區塊號（十六進位），或 `latest`、`earliest`、`pending`。`safe` 與 `finalized` 會被拒絕（`-39001`），見[區塊選擇器](/zh/reference#區塊選擇器)。</Param>
+</Params>
+
+## 回傳
+
+<Params>
+  <Param name="result" type="QUANTITY">交易數（nonce）。</Param>
+</Params>
+
+## 範例
+
+```bash tab="請求"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_getTransactionCount", "params": ["0x<帳戶位址>", "pending"]}'
+```
+
+```json tab="回應"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": "0x<nonce>"
+}
+```
+
+## 注意事項
+
+- 準備下一筆交易時用 `pending`，結果會計入節點交易池中尚未入塊的交易；`latest` 只計已入塊的交易。
+- `pending` 是節點當下的待處理視圖，不同節點之間可能不同。

@@ -1,0 +1,57 @@
+---
+title: "eth_getLogs"
+description: "依位址、主題與區塊範圍查詢日誌。"
+---
+
+查詢一段區塊內符合條件的事件日誌。
+
+## 參數
+
+<Params>
+  <Param name="filter" type="Object" required>過濾條件，欄位如下。</Param>
+</Params>
+
+<Params>
+  <Param name="fromBlock" type="QUANTITY | TAG">起始區塊，預設 `latest`。</Param>
+  <Param name="toBlock" type="QUANTITY | TAG">結束區塊，預設 `latest`。</Param>
+  <Param name="address" type="DATA | Array<DATA>">一個或多個合約位址。</Param>
+  <Param name="topics" type="Array">最多 4 個位置，每個位置可為 `null`、一個主題或多個主題組成的陣列（任一符合即可）。</Param>
+  <Param name="blockHash" type="DATA，32 位元組">只查這一個區塊；使用時不填 `fromBlock` 與 `toBlock`。</Param>
+</Params>
+
+## 回傳
+
+<Params>
+  <Param name="result" type="Array<Object>">日誌物件陣列。範例節錄常用欄位。</Param>
+</Params>
+
+## 範例
+
+```bash tab="請求"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_getLogs", "params": [{"fromBlock": "0x<起始區塊>", "toBlock": "0x<結束區塊>", "address": "0x<合約位址>", "topics": ["0x<事件簽名哈希>"]}]}'
+```
+
+```json tab="回應"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": [
+    {
+      "address": "0x<合約位址>",
+      "topics": ["0x<事件簽名哈希>"],
+      "data": "0x<事件資料>",
+      "blockNumber": "0x<區塊高度>",
+      "transactionHash": "0x<交易哈希>",
+      "logIndex": "0x<日誌序號>",
+      "removed": false
+    }
+  ]
+}
+```
+
+## 注意事項
+
+- 請以明確的 `fromBlock`／`toBlock` 區塊號分段查詢；範圍與位址、主題數設有上限，超過時回傳 `-32005`；上限將另行公佈於[網路資訊](/zh/intro/network)。
+- 鏈重組會讓已回傳的日誌失效。持續追蹤事件時，依[事件監聽與重組處理](/zh/build/events)處理。

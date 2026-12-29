@@ -1,0 +1,22 @@
+---
+title: "Status, Metrics & Logs"
+description: "The /status endpoint, Prometheus metrics and log formats."
+---
+
+## Status and metrics
+
+With `--status-bind` (bind it to a loopback or private address only):
+
+- `GET /status` returns JSON with `mode` set to `pool`. Its `pool` section holds the login, the current work, share counts (accepted, rejected with reasons, unacknowledged, dropped, time since the last accepted share) and why an endpoint refused the login; there are also `devices`, `hashrate` and health check sections.
+- `GET /metrics` serves Prometheus metrics; the connection and share ones are:
+
+| Metric | Meaning |
+| --- | --- |
+| `atveno_miner_pool_shares_total{outcome, reason}` | Shares by outcome and reason |
+| `atveno_miner_pool_login_refused` | 1 while an endpoint has refused the login and none has accepted it since |
+| `atveno_miner_pool_share_difficulty` | Current share difficulty |
+| `atveno_miner_pool_invalid_jobs_total` | Jobs refused for not following the protocol |
+
+## Logs
+
+The default `terminal` format is described in [Hashrate & Output](/en/nodes/atveno-miner/hashrate). To collect logs, use `--log-format json` or `--log-format compact`: they print every event with all its details, with timestamps in UTC.

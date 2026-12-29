@@ -1,0 +1,22 @@
+---
+title: "JSON-RPC 概覽"
+description: "Atveno 的 JSON-RPC 請求格式、交易提交與區塊選擇器。"
+---
+
+Atveno 使用標準的 [JSON-RPC 2.0](https://www.jsonrpc.org/specification) 請求格式，標準方法的名稱與參數與其他 EVM 鏈一致。公開 RPC 支援的方法見[開放的方法](/zh/reference/methods)；公開測試網的 HTTPS 端點為 `https://rpc-testnet.atveno.ai`，見[網路資訊](/zh/intro/network)。各頁範例中的 `$ATVENO_RPC_URL` 代表 RPC 端點。
+
+```bash
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}'
+```
+
+HTTP 請求完成後，仍要檢查回應中是 `result` 還是 `error`，不能只看 HTTP 狀態碼。
+
+交易請在本地簽名，再用 [`eth_sendRawTransaction`](/zh/reference/methods/transactions/eth-sendrawtransaction) 提交。
+
+## 區塊選擇器
+
+- 使用 `latest` 或明確的區塊號。`safe` 與 `finalized` 會被拒絕，原因見[交易確認與鏈重組](/zh/learn/finality)。
+- `pending` 代表節點目前的待處理視圖，不能當作已入塊的結果。
+- 歷史查詢取決於節點保留的資料；超出保留範圍時會明確回報歷史不可用（錯誤碼 `4444`），而不是回傳空結果。

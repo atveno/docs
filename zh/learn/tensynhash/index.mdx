@@ -1,0 +1,8 @@
+---
+title: "TensynHash 概覽"
+description: "TensynHash 的三階段結構（A-hash、T-bridge、V-hash）、兩層目標、與區塊頭的綁定方式，以及按高度升級的規則。"
+---
+
+TensynHash 是 Atveno 共識機制 PoDW 的工作演算法。它在兩段哈希之間放入一個確定性的橋接層 T-bridge，把卷積、QM5 五量子位元線路回饋與 KDA 式的門控記憶更新、查詢帶進工作流程。
+
+T-bridge 全程使用明確定義的整數運算，不含浮點：初始矩陣、卷積核、查詢與鍵使用 INT8，狀態與中間結果使用帶號 INT32 定點數（Q8；檢索結果 z 為 Q18）。QM5 也以整數運算精確模擬。

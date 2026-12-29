@@ -1,0 +1,20 @@
+---
+title: "Work & Shares"
+description: "How the miner receives work and submits shares, and why shares are rejected."
+---
+
+- **Receiving work**: when the endpoint sends new work, the miner switches to it at once.
+- **Share target**: each job carries its own share difficulty and A threshold; finding a share does not interrupt the search.
+- **Submitting**: every share is verified on the CPU before it is sent. A share with no answer within 5 seconds is counted as unacknowledged and is not sent again.
+
+## Rejected shares
+
+| Reason | Kind | Meaning |
+| --- | --- | --- |
+| `stale` | Stale | The work moved on; a few right after new work arrives are normal |
+| `rate_limited`, `busy`, `job_source_unavailable`, `no_extranonce_available`, `pool_error` | Endpoint busy | Not the miner's fault; the share is given up and the connection stays |
+| `unauthorized` | Login withdrawn | The endpoint no longer accepts this login; see [Troubleshooting](/en/nodes/connection/troubleshooting) |
+| `nonce_v_constraint`, `a_hash_above_target` | Fault | The miner and the endpoint expect different versions; download the latest release |
+| `low_difficulty`, `duplicate`, `extranonce_mismatch`, `malformed`, other reasons | Fault | [Report them](/en/participate/bug-reports) with the `--version` output |
+
+Stale rejections are counted in the `R` of the output.

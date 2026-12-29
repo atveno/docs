@@ -1,0 +1,57 @@
+---
+title: "安裝與啟動節點"
+description: "系統需求、取得 atvenod、設定檔與啟動、同步狀態檢查。"
+---
+
+預先建置的 `atvenod` 版本、檢查碼、原始碼公開位置與硬體需求待公佈。
+
+## 系統需求
+
+正式部署使用 Linux x86-64（amd64），請使用為此平台建置的執行檔。Archive 模式保留完整歷史，磁碟用量會持續成長，見[節點角色與儲存模式](/zh/nodes/node-roles)。
+
+## 從原始碼建置
+
+需要 Rust 1.97.0（由原始碼中的 `rust-toolchain.toml` 選定）、C/C++ 編譯工具、CMake、pkg-config 與 libclang。
+
+```bash
+cargo build --release --locked -p atvenod -p atveno-lightd -p atveno-rpc-gateway
+```
+
+執行檔位於 `target/release/`。礦工程式見[使用 atveno-miner](/zh/nodes/atveno-miner)。
+
+## 設定與啟動
+
+`atvenod node` 讀取 `--config` 指定的 TOML 設定檔，命令列參數會覆寫設定檔中的同名設定。設定檔依角色分開，例如 `/etc/atveno/public-rpc.toml`，資料目錄放在 `/var/lib/atveno/<角色>`。
+
+先用 `--check-config` 檢查設定，它只驗證最終生效的設定，不啟動節點、也不寫入任何檔案：
+
+```bash
+atvenod node --config /etc/atveno/public-rpc.toml --check-config
+atvenod node --config /etc/atveno/public-rpc.toml
+```
+
+永久網路上的節點必須用 `--node-role` 明確指定角色；角色與儲存模式的選擇見[節點角色與儲存模式](/zh/nodes/node-roles)。
+
+## 確認節點已就緒
+
+連接埠可以連上，不代表節點已就緒。導入流量前，依序確認：
+
+1. [`atveno_nodeStatus`](/zh/reference/atveno-methods/node-status) 回報 `live` 為 `true`、`durableReady` 為 `true`、`durablePersistence` 為 `"ready"`。
+2. `eth_syncing` 回傳 `false`，且 `eth_blockNumber` 持續增加。
+3. `net_peerCount` 大於 0。
+
+`atvenod health check` 會一次完成這些檢查。指定多個 `--rpc-url` 時，還會比較各節點的鏈頭高度：
+
+```bash
+atvenod health check --rpc-url http://127.0.0.1:9545
+```
+
+| 參數 | 預設 | 說明 |
+| --- | --- | --- |
+| `--rpc-url` | 必填，可重複 | 要檢查的節點 RPC |
+| `--max-height-lag` | `2` | 容許落後的區塊數 |
+| `--min-peers` | `1` | 最少對等節點數 |
+| `--timeout-ms` | `3000` | 每次請求的逾時毫秒數 |
+| `--json` | 關閉 | 以 JSON 輸出結果 |
+
+健康時以狀態碼 0 結束，否則以非零狀態碼結束，可直接用於部署腳本。長期監控見[監控與升級](/zh/nodes/monitoring)。

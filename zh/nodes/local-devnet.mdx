@@ -1,0 +1,41 @@
+---
+title: "本地開發網路"
+description: "在本機啟動開發鏈與礦工，用於合約與工具的本地測試。"
+---
+
+在本機啟動一條開發鏈，可以不連接任何外部網路就測試合約與工具。開發鏈的參數與公開網路不同，資料目錄與連接埠請和正式部署分開。
+
+## 內建的開發鏈
+
+節點內建開發鏈 `atveno-dev-tensynhash`，和公開網路一樣以 TensynHash 出塊，需要 TensynHash 礦工提供工作量證明。
+
+## 啟動節點
+
+```bash
+atvenod node \
+  --chain atveno-dev-tensynhash \
+  --datadir ./.atveno/devnet-node \
+  --http.addr 127.0.0.1 --http.port 9545 \
+  --p2p.port 30333 --discovery.port 30334 --disable-auth-server \
+  --mining-rpc --trusted-mining-rpc
+```
+
+- `--mining-rpc` 開啟挖礦介面，需同時加上確認開關 `--trusted-mining-rpc`。請讓挖礦與指標介面只監聽回送或私有網路。
+- 想每次都從空白狀態開始，可以加上 `--isolated-development-network`，使用臨時資料庫並只監聽回送位址。
+- 同一台機器執行多個節點時，每個節點都要使用不同的 `--http.port`、`--p2p.port` 與 `--discovery.port`。`--disable-auth-server` 關閉節點的認證 RPC 介面；挖礦與 RPC 都用不到它。
+
+## 讓開發鏈出塊
+
+`atveno-miner` 透過挖礦入口挖礦，入口再從節點的挖礦介面取得工作，見[挖礦連線](/zh/nodes/connection)。在本機出塊所需的入口與礦工設定待公佈。
+
+## 把工具指向本地鏈
+
+- RPC 位址：`http://127.0.0.1:9545`。
+- Chain ID：用 `eth_chainId` 查詢後填入錢包或開發框架，不要沿用其他網路的值。
+- 合約的 EVM 編譯目標見[編譯與部署合約](/zh/build/contracts)。
+
+```bash
+curl -s -X POST http://127.0.0.1:9545 \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}'
+```

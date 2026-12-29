@@ -1,0 +1,11 @@
+---
+title: "執行與手續費"
+description: "模擬執行、估算 Gas 與費用參考的方法。"
+---
+
+| 方法 | 說明 |
+| --- | --- |
+| [`eth_call`](/zh/reference/methods/execution/eth-call) | 在指定狀態下模擬執行，不寫入鏈上 |
+| [`eth_estimateGas`](/zh/reference/methods/execution/eth-estimategas) | 估算 Gas 用量 |
+| `eth_createAccessList` | 產生 EIP-2930 存取清單 |
+| `eth_gasPrice`、`eth_maxPriorityFeePerGas`、[`eth_feeHistory`](/zh/reference/methods/execution/eth-feehistory) | 費用參考，見[手續費與估算](/zh/build/transactions/fees) |

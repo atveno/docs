@@ -1,0 +1,36 @@
+---
+title: "eth_blockNumber"
+description: "回傳節點目前鏈頭的區塊高度。"
+---
+
+回傳節點目前規範鏈鏈頭的區塊高度（十六進位）。
+
+## 參數
+
+無。
+
+## 回傳
+
+<Params>
+  <Param name="result" type="QUANTITY">鏈頭區塊高度。</Param>
+</Params>
+
+## 範例
+
+```bash tab="請求"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_blockNumber", "params": []}'
+```
+
+```json tab="回應"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": "0x<區塊高度>"
+}
+```
+
+## 注意事項
+
+- Atveno 的鏈頭可能因鏈重組而改變。需要穩定的結果時，依[交易確認與鏈重組](/zh/learn/finality)等待足夠的確認數。

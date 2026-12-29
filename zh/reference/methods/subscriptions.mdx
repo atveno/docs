@@ -1,0 +1,10 @@
+---
+title: "WebSocket 訂閱"
+description: "WebSocket 端點的訂閱方法與支援的訂閱類型。"
+---
+
+<Callout type="warn" title="公開測試網">
+  訂閱需要 WebSocket 端點。公開測試網的 WSS 端點將另行公佈於[網路資訊](/zh/intro/network)；沒有 WSS 端點時，請以 HTTP 輪詢新區塊與日誌。
+</Callout>
+
+WebSocket 端點支援所有[公開 HTTP 方法](/zh/reference/methods)，另加 `eth_subscribe` 與 `eth_unsubscribe`。支援的訂閱類型為 `logs`、`newHeads`、`newPendingTransactions` 與 `syncing`；`newPendingTransactions` 回傳交易哈希。斷線後需要重新訂閱，並補查斷線期間的資料。

@@ -1,0 +1,14 @@
+---
+title: "區塊頭綁定"
+description: "兩個 nonce 在區塊頭中的位置，以及輸入 P 的計算方式。"
+---
+
+TensynHash 把兩個 nonce 放在 Atveno 區塊頭的 `nonce` 與 `mixHash` 欄位：
+
+| 區塊頭位元組 | TensynHash 值 |
+| --- | --- |
+| `nonce[0..8]` | 原始 `nonce_v`，不做位元組序轉換 |
+| `mixHash[0..8]` | 原始 `nonce_a` |
+| `mixHash[8..32]` | 全為零 |
+
+填充位元組非零即為封印錯誤，因此不重新做工就無法改變區塊哈希。輸入 P 由完整區塊頭與區塊時間戳，以 `ATVHASH` 為域標籤經 BLAKE3 計算而得；區塊頭或時間戳有任何變動，P 都會改變。`ATVHASH` 是共識位元組常數，改變它會改變所有計算結果。

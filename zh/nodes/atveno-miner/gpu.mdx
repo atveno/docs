@@ -1,0 +1,24 @@
+---
+title: "用 NVIDIA GPU 挖礦"
+description: "使用所有或部分 NVIDIA 顯示卡挖礦，以及顯示卡的需求。"
+---
+
+礦工會使用驅動程式回報的所有顯示卡。顯示卡須為 NVIDIA RTX 20 系列（Turing）或更新，驅動程式 580 或更新；不需要 CUDA Toolkit。
+
+只想用部分顯示卡時，以 `--gpu-devices` 列出卡的索引：
+
+```bash
+./atveno-miner --pool-url <endpoint-url> --pool-login <wallet>.<worker> --gpu-devices 0,2
+```
+
+如果索引與 `nvidia-smi` 列出的順序不一致，在指令前加上 `CUDA_DEVICE_ORDER=PCI_BUS_ID`：
+
+```bash
+CUDA_DEVICE_ORDER=PCI_BUS_ID ./atveno-miner --pool-url <endpoint-url> --pool-login <wallet>.<worker> --gpu-devices 0,2
+```
+
+每張卡搜尋各自的 nonce 範圍，輸出中的 `ALL` 列是所有卡的合計。啟動時每張卡都必須通過參考自我檢查，見[自我檢查與本地驗證](/zh/nodes/atveno-miner/self-test)。想只測量所選顯示卡的效能而不挖礦，加上 `--benchmark-gpu`。
+
+## 功耗與溫度
+
+輸出會顯示每張卡的溫度、風扇轉速與功耗。挖礦時卡停在功耗上限是正常的；因過熱而降速或超過溫度上限的卡，需要改善散熱。

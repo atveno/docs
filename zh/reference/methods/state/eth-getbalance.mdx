@@ -1,0 +1,39 @@
+---
+title: "eth_getBalance"
+description: "查詢帳戶在指定區塊的原生代幣餘額。"
+---
+
+回傳帳戶在指定區塊狀態下的原生代幣餘額，單位 wei。
+
+## 參數
+
+<Params>
+  <Param name="address" type="DATA，20 位元組" required>要查詢的帳戶位址。</Param>
+  <Param name="block" type="QUANTITY | TAG" required>區塊號（十六進位），或 `latest`、`earliest`、`pending`。`safe` 與 `finalized` 會被拒絕（`-39001`），見[區塊選擇器](/zh/reference#區塊選擇器)。</Param>
+</Params>
+
+## 回傳
+
+<Params>
+  <Param name="result" type="QUANTITY">餘額，單位 wei。</Param>
+</Params>
+
+## 範例
+
+```bash tab="請求"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": ["0x<帳戶位址>", "latest"]}'
+```
+
+```json tab="回應"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": "0x<餘額（wei）>"
+}
+```
+
+## 注意事項
+
+- 歷史查詢取決於節點保留的資料；超出保留範圍會回傳 `4444`，而不是空結果。

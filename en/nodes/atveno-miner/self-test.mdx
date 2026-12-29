@@ -1,0 +1,9 @@
+---
+title: "Self-tests & Local Verification"
+description: "Reference self-tests at startup and CPU verification before submitting."
+---
+
+- **At startup**: the miner checks every card against reference vectors before it mines; the startup summary shows one line per card ending in `self-test OK` (when mining on the CPU, the number of CPU threads instead). If any card fails, the miner does not start.
+- **Before submitting**: every share is re-verified on the CPU first, and shares the CPU rejects are never sent. If the CPU rejects a share found by a card, the miner stops.
+
+A failed self-test or a rejected GPU share usually points to a faulty card, driver or overclock: remove any overclock, update the driver and try again.

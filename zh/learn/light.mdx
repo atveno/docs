@@ -1,0 +1,36 @@
+---
+title: "Light 與鏈上證明"
+description: "Light 驗證端如何從多個證明提供方取得證據，並在本地驗證區塊頭與帳戶、儲存、交易、回執證明。"
+---
+
+Light 驗證端 `atveno-lightd` 不需要同步完整的鏈，也不信任任何單一節點。它從多個獨立營運的證明提供方取得完整的區塊頭與證明，在本地驗證通過後才回答查詢。
+
+<Diagram>
+  <DiagramGrid cols={2}>
+    <DiagramNode sub="Archive / PrunedFull">證明提供方 A</DiagramNode>
+    <DiagramNode sub="Archive / PrunedFull">證明提供方 B</DiagramNode>
+    <DiagramArrow label="區塊頭與證明" />
+    <DiagramArrow label="區塊頭與證明" />
+    <DiagramNode span={2} sub="atveno-lightd" accent>本地驗證</DiagramNode>
+  </DiagramGrid>
+  <DiagramArrow label="驗證後的結果" />
+  <DiagramNode>錢包與應用</DiagramNode>
+</Diagram>
+
+## 運作方式
+
+1. **啟動前檢查**：逐一確認每個提供方支援的證據協議版本，以及它宣告的 Chain ID、創世哈希與政策哈希。
+2. **自行選鏈**：取得完整的區塊頭，在本地驗證工作量證明、難度與累計難度，自行決定規範鏈頭。提供方給的鏈頭只當作同步目標。
+3. **多方一致**：每次查詢都要求至少兩個獨立提供方的回應一致，且證明在本地驗證通過；它不會只採用最先回應的兩個。
+
+## 能驗證什麼
+
+| 資料 | 證明 |
+| --- | --- |
+| 區塊頭 | 完整區塊頭鏈，含工作證明與累計難度 |
+| 帳戶狀態與儲存值 | EIP-1186 帳戶與儲存證明 |
+| 交易、回執的包含關係 | 交易樹與回執樹的有序證明 |
+
+對應的讀取方法見 [Light 讀取方法](/zh/reference/atveno-methods/light-methods)。Light 也提供六個標準讀取方法：`eth_chainId`、`net_version`、`eth_blockNumber`、`eth_getBalance`、`eth_getTransactionCount` 與 `eth_getStorageAt`，結果同樣經過本地驗證。
+
+歷史查詢能查多遠，取決於提供方保留的歷史資料。部署方式見 [Light 驗證端](/zh/nodes/light-daemon)。

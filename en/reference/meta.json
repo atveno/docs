@@ -1,0 +1,18 @@
+{
+  "title": "Reference",
+  "description": "JSON-RPC, Atveno methods, error codes and data structures",
+  "root": true,
+  "pages": [
+    "---JSON-RPC---",
+    "index",
+    "methods",
+    "limits",
+    "---Atveno---",
+    "atveno-methods",
+    "---Errors & data---",
+    "errors",
+    "data-structures",
+    "---Tools---",
+    "cli"
+  ]
+}

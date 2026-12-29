@@ -1,0 +1,45 @@
+---
+title: "Mining Overview"
+description: "How mining works on Atveno: TensynHash and how miners, mining endpoints and nodes fit together, supported hardware, and what you need before you start."
+---
+
+Mining on Atveno means searching for PoDW work with the [TensynHash](/en/learn/tensynhash) algorithm. Miners use NVIDIA GPUs or the CPU to search for solutions that meet the target and submit them to a mining endpoint, which builds them into blocks.
+
+<Diagram>
+  <DiagramNode sub="atveno-miner">GPU or CPU mining</DiagramNode>
+  <DiagramArrow />
+  <DiagramNode sub="stratum">Mining endpoint</DiagramNode>
+  <DiagramArrow both label="Fetch work, submit blocks" />
+  <DiagramNode accent>Atveno node</DiagramNode>
+  <DiagramArrow />
+  <DiagramNode>Blockchain</DiagramNode>
+</Diagram>
+
+## Miners, mining endpoints and nodes
+
+- **Miners** (`atveno-miner`) fetch work from a mining endpoint, search for solutions and submit **shares**. A share only needs to meet the share difficulty the endpoint sets and is used to measure the miner's hashrate contribution.
+- **Mining endpoints** receive shares; when a share also meets the network difficulty, it is built into a block.
+- **Nodes** verify the complete block (work proof, header, execution results); only valid blocks make it onto the chain.
+
+Block rewards go to the beneficiary address in the block header; see [Block Rewards & Fees](/en/learn/rewards).
+
+## Supported hardware
+
+<Cards>
+  <Card icon={<Gpu />} title="NVIDIA GPU">RTX 20 series or newer with driver 580 or newer. Uses every card by default; each card must pass a reference self-test at startup.</Card>
+  <Card icon={<Cpu />} title="CPU">Any x86-64 processor (Intel or AMD; start the miner with `--cpu`), or a Mac with Apple silicon. No graphics card is needed.</Card>
+</Cards>
+
+The miner runs on Linux x86-64 (Ubuntu 22.04 or newer) and on Macs with Apple silicon (M1 or newer); on Windows, use WSL 2 (see [Mining on Windows](/en/nodes/atveno-miner/windows)). Reference hashrates for specific cards are to be announced.
+
+## Before you start
+
+<Cards>
+  <Card icon={<Wallet />} title="Wallet address">An EVM-format address you control (`0x` plus 40 hex digits); a mixed-case address must match the EIP-55 checksum.</Card>
+  <Card icon={<Network />} title="Mining endpoint">An endpoint address of the form `stratum+tcp://host:port`; see [Mining Connection](/en/nodes/connection).</Card>
+  <Card icon={<Download />} title="atveno-miner" href="/en/nodes/atveno-miner">Prebuilt binaries for Linux and Mac are published on GitHub.</Card>
+</Cards>
+
+<Callout title="Taking part in testing">
+  [Compute Pioneers](/en/nodes/compute-pioneer) is a pilot program for mining on the network with NVIDIA GPUs, and admits participants by application.
+</Callout>

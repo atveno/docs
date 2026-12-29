@@ -1,0 +1,112 @@
+---
+title: "使用 atveno-miner"
+description: "下載 atveno-miner、填入挖礦入口與錢包，以 NVIDIA GPU 或 CPU 開始挖礦，並讓它持續執行。"
+---
+
+`atveno-miner` 是 Atveno 的 TensynHash 礦工程式。它可以用 NVIDIA 顯示卡（預設使用機器上的所有卡）或 CPU（加上 `--cpu`）挖礦；在 Mac 上一律使用 CPU。礦工透過挖礦入口連線。預先建置的 Linux 與 Mac 執行檔發佈在 [GitHub](https://github.com/atveno/atveno-miner)，檢查碼分別在 `SHA256SUMS`（Linux）與 `SHA256SUMS-macos`（Mac）。
+
+## 系統需求
+
+| | |
+| --- | --- |
+| 作業系統 | Linux x86-64，glibc 2.34 或更新（Ubuntu 22.04 或更新）；或 Apple 晶片的 Mac（M1 或更新）。Windows 10 或 11 請透過 WSL 2 執行，見[在 Windows 上挖礦](/zh/nodes/atveno-miner/windows)。 |
+| 顯示卡 | GPU 挖礦：NVIDIA RTX 20 系列（Turing）或更新。 |
+| NVIDIA 驅動程式 | GPU 挖礦：580 或更新。只需要驅動程式，不需要 CUDA Toolkit。 |
+| CPU | CPU 挖礦：任何 x86-64 處理器（Intel 或 AMD）或 Apple 晶片，不需要 NVIDIA 顯示卡或驅動程式。 |
+| 挖礦入口 | `stratum+tcp://主機:連接埠` 格式的位址，見[挖礦連線](/zh/nodes/connection)。 |
+| 錢包 | EVM 位址（`0x` 加 40 位十六進位）。 |
+
+GPU 挖礦前，用 `nvidia-smi` 檢查驅動程式：必須列出每一張卡，且驅動程式版本為 580 或更新。Ubuntu 可用 `sudo ubuntu-drivers install` 安裝驅動程式，裝完後重新開機。
+
+## 下載
+
+```bash tab="Linux"
+curl -LO https://github.com/atveno/atveno-miner/releases/latest/download/atveno-miner
+chmod +x atveno-miner
+./atveno-miner --version
+```
+
+```bash tab="Mac"
+curl -LO https://github.com/atveno/atveno-miner/releases/latest/download/atveno-miner-macos-arm64
+chmod +x atveno-miner-macos-arm64
+./atveno-miner-macos-arm64 --version
+```
+
+在 Mac 上，請在**終端機**執行以上指令。不要用瀏覽器下載，否則檔案會被 macOS 擋下。
+
+`--version` 會印出版本與建置 commit，例如 `atveno-miner 0.3.0 git_commit=…`。請只從 [GitHub Releases](https://github.com/atveno/atveno-miner/releases) 下載礦工程式。如果 Ubuntu 沒有 `curl`，先用 `sudo apt update && sudo apt install -y curl` 安裝。
+
+## 填入你的值
+
+下面的指令含有佔位符。執行前，請把每個佔位符（連同角括號）換成你自己的值。
+
+| 佔位符 | 換成 | 範例 |
+| --- | --- | --- |
+| `<endpoint-url>` | 挖礦入口位址 | `stratum+tcp://mining.example.com:3333` |
+| `<wallet>` | 你自己的錢包位址；獎勵會發到這裡，請仔細核對 | `0x1234567890abcdef1234567890abcdef12345678` |
+| `<worker>` | 這台機器的名稱，方便區分不同機器；必填 | `rig01` |
+
+範例中的錢包不是真實位址，千萬不要照抄，否則獎勵會遺失。
+
+## 開始挖礦
+
+```bash tab="所有 GPU"
+./atveno-miner --pool-url <endpoint-url> --pool-login <wallet>.<worker>
+```
+
+```bash tab="部分 GPU"
+./atveno-miner --pool-url <endpoint-url> --pool-login <wallet>.<worker> --gpu-devices 0,2
+```
+
+```bash tab="CPU"
+./atveno-miner --pool-url <endpoint-url> --pool-login <wallet>.<worker> --cpu
+```
+
+```bash tab="Mac"
+./atveno-miner-macos-arm64 --pool-url <endpoint-url> --pool-login <wallet>.<worker>
+```
+
+`--cpu` 會改用 CPU 挖礦並使用所有邏輯 CPU；要少用一些執行緒，在後面加上數量，例如 `--cpu 16`。
+
+Mac 不必加 `--cpu`，預設使用所有 CPU 核心；想避免 Mac 變慢，可以減少執行緒，例如 `--cpu 6`。Mac 睡眠時會停止挖礦：要讓它保持喚醒，在指令前加上 `caffeinate -i`。MacBook 闔上螢幕後仍會睡眠。
+
+重複 `--pool-url` 可加入備援入口：礦工依序嘗試，第一個入口恢復後會切回去。選擇顯示卡見[用 NVIDIA GPU 挖礦](/zh/nodes/atveno-miner/gpu)；畫面上各行的意思見[算力與輸出](/zh/nodes/atveno-miner/hashrate)。
+
+## 背景執行
+
+在 Linux 上，想在關閉終端機或 SSH 連線後繼續挖礦，請用 `nohup` 啟動，輸出會寫入 `miner.log`：
+
+```bash
+nohup ./atveno-miner --pool-url <endpoint-url> --pool-login <wallet>.<worker> > miner.log 2>&1 &
+```
+
+用 `tail -f miner.log` 查看日誌（按 `Ctrl-C` 只會停止查看，不會停止挖礦），用 `pkill atveno-miner` 停止礦工。重新開機後礦工不會自動啟動，需要再執行一次 `nohup` 指令。
+
+## 更新
+
+先停止礦工並刪除舊檔：
+
+```bash tab="Linux"
+pkill atveno-miner
+rm atveno-miner
+```
+
+```bash tab="Mac"
+pkill atveno-miner
+rm atveno-miner-macos-arm64
+```
+
+再[下載](/zh/nodes/atveno-miner#下載)新版並重新啟動。不要在礦工執行時直接下載覆蓋：Linux 會下載失敗，Mac 的新檔案則會一啟動就被系統終止。
+
+## 參數
+
+| 參數 | 說明 |
+| --- | --- |
+| `--pool-url <URL>` | 必填。挖礦入口，`stratum+tcp://主機:連接埠`；重複填寫可加入備援，依序嘗試 |
+| `--pool-login <WALLET.WORKER>` | 必填。錢包位址與礦機名稱，以點連接，見[登入](/zh/nodes/connection#登入) |
+| `--gpu-devices <INDEXES>` | 要使用的顯示卡，例如 `0` 或 `0,2`。預設使用所有卡。Mac 不適用 |
+| `--cpu [THREADS]` | 改用 CPU 挖礦，不使用顯示卡。預設使用所有邏輯 CPU，也可以指定執行緒數，例如 `--cpu 16` |
+| `--status-bind <ADDRESS:PORT>` | 提供 `/status` 與 `/metrics`；請只綁定到 `127.0.0.1` 或私有網路，見[狀態、指標與日誌](/zh/nodes/connection/status) |
+| `--log-format <FORMAT>` | `terminal`（預設，本地時間）；`json` 或 `compact` 會完整印出每個事件，使用 UTC |
+| `--benchmark-gpu` | 測量所選顯示卡的效能後結束，不挖礦。Mac 不適用 |
+| `-h`、`--help` / `-V`、`--version` | 印出說明或版本 |

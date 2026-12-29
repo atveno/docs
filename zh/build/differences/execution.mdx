@@ -1,0 +1,16 @@
+---
+title: "執行規則"
+description: "不可用的操作碼、DIFFICULTY、SELFDESTRUCT、合約建立、預編譯與手續費規則。"
+---
+
+| 項目 | Atveno 的行為 |
+| --- | --- |
+| 不可用的操作碼 | `PUSH0`（EIP-3855，Shanghai）；Cancun 的 `TLOAD`／`TSTORE`（EIP-1153）、`MCOPY`（EIP-5656）、`BLOBHASH`（EIP-4844）、`BLOBBASEFEE`（EIP-7516）。執行到時以 `NotActivated` 中止；Cancun 之後新增的操作碼同樣不可用 |
+| `DIFFICULTY`（`0x44`） | 回傳該區塊的 PoW 難度。Solidity 的 `block.difficulty` 與 `block.prevrandao` 都編譯成這個操作碼，**不是**隨機數來源 |
+| `BASEFEE`、`CHAINID`、`SELFBALANCE` | 可用，語意與 London 相同 |
+| `SELFDESTRUCT` | 採 EIP-6780 之前的語意：會刪除既有合約的程式碼與儲存，而不只限於同一筆交易內建立的合約 |
+| 合約建立 | EIP-3541 拒絕以 `0xEF` 開頭的程式碼；適用 EIP-170 的執行期程式碼上限（24,576 位元組），交易池也會拒絕編碼後超過 128 KiB 的交易 |
+| 預編譯 | `0x01`–`0x09`（ecrecover 到 blake2f）。`0x0a`（KZG 點驗證）及之後的位址只是普通空帳戶 |
+| 手續費 | EIP-1559 基礎費銷毀，優先費給區塊受益人；採 London 的 Gas 表，包含 EIP-2929 存取成本與 EIP-3529 退款規則 |
+
+依賴暫態儲存（transient storage）、`MCOPY` 或 EIP-7702 委派的合約，無法在 Atveno 上執行。

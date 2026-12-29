@@ -1,0 +1,12 @@
+{
+  "title": "Open Methods",
+  "pages": [
+    "chain",
+    "blocks",
+    "state",
+    "transactions",
+    "execution",
+    "logs",
+    "subscriptions"
+  ]
+}

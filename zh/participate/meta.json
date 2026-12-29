@@ -1,0 +1,14 @@
+{
+  "title": "參與",
+  "description": "社群、回饋、錯誤與安全問題回報",
+  "root": true,
+  "pages": [
+    "---概覽---",
+    "index",
+    "community",
+    "---回報與回饋---",
+    "feedback",
+    "bug-reports",
+    "security"
+  ]
+}

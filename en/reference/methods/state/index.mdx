@@ -1,0 +1,14 @@
+---
+title: "Accounts and State"
+description: "Query balances, nonces, code, storage and proofs."
+---
+
+| Method | Description |
+| --- | --- |
+| [`eth_getBalance`](/en/reference/methods/state/eth-getbalance) | Native token balance |
+| [`eth_getTransactionCount`](/en/reference/methods/state/eth-gettransactioncount) | Account nonce |
+| `eth_getCode` | Contract runtime code |
+| `eth_getStorageAt`, `eth_getStorageValues` | Contract storage values |
+| `eth_getAccount`, `eth_getAccountInfo` | Account state |
+| `eth_getProof` | Account and storage proofs ([EIP-1186](https://eips.ethereum.org/EIPS/eip-1186)) |
+| `eth_accounts` | Returns an empty list; the public RPC holds no accounts |

@@ -1,0 +1,41 @@
+---
+title: "Local Development Network"
+description: "Start a development chain and miner on your machine for local contract and tool testing."
+---
+
+A development chain on your own machine lets you test contracts and tools without connecting to any external network. Its parameters differ from the public networks, so keep its datadir and ports separate from production deployments.
+
+## Built-in development chain
+
+The node has a built-in development chain, `atveno-dev-tensynhash`. Like the public networks it produces blocks with TensynHash, so it needs a TensynHash miner to provide proof of work.
+
+## Start a node
+
+```bash
+atvenod node \
+  --chain atveno-dev-tensynhash \
+  --datadir ./.atveno/devnet-node \
+  --http.addr 127.0.0.1 --http.port 9545 \
+  --p2p.port 30333 --discovery.port 30334 --disable-auth-server \
+  --mining-rpc --trusted-mining-rpc
+```
+
+- `--mining-rpc` opens the mining interface and must be paired with the acknowledgment flag `--trusted-mining-rpc`. Keep the mining and metrics interfaces on loopback or a private network.
+- To start from a clean state every time, add `--isolated-development-network`, which uses a temporary database and listens on loopback only.
+- To run several nodes on one machine, give each its own `--http.port`, `--p2p.port` and `--discovery.port`. `--disable-auth-server` turns off the node's authenticated RPC interface, which neither mining nor the RPC needs.
+
+## Producing blocks
+
+`atveno-miner` mines through a mining endpoint, which takes work from the node's mining interface; see [Mining Connection](/en/nodes/connection). The endpoint and miner setup for producing blocks locally is to be announced.
+
+## Point your tools at the local chain
+
+- RPC URL: `http://127.0.0.1:9545`.
+- Chain ID: query it with `eth_chainId` and use that value in your wallet or framework; do not reuse another network's value.
+- For the EVM compile target of your contracts, see [Compile & Deploy Contracts](/en/build/contracts).
+
+```bash
+curl -s -X POST http://127.0.0.1:9545 \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}'
+```

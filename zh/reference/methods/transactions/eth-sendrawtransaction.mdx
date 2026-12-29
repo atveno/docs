@@ -1,0 +1,39 @@
+---
+title: "eth_sendRawTransaction"
+description: "提交已簽名的交易。"
+---
+
+把在本地簽好的交易送進節點的交易池，回傳交易哈希。公開 RPC 不會代為簽名。
+
+## 參數
+
+<Params>
+  <Param name="signedTransaction" type="DATA" required>已簽名的交易編碼；類型交易使用 EIP-2718 封包。</Param>
+</Params>
+
+## 回傳
+
+<Params>
+  <Param name="result" type="DATA，32 位元組">交易哈希。</Param>
+</Params>
+
+## 範例
+
+```bash tab="請求"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_sendRawTransaction", "params": ["0x<已簽名交易>"]}'
+```
+
+```json tab="回應"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": "0x<交易哈希>"
+}
+```
+
+## 注意事項
+
+- 回傳哈希只代表交易進入交易池，不代表已入塊；用 [`eth_getTransactionReceipt`](/zh/reference/methods/transactions/eth-gettransactionreceipt) 確認結果。
+- 接受類型 0（需帶 EIP-155 Chain ID）、1、2；拒絕不帶 Chain ID 或 Chain ID 不符的交易、High-S 簽名、類型 3 與 4，以及編碼後超過 128 KiB 的交易，見[交易類型](/zh/build/transactions)。

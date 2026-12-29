@@ -1,0 +1,36 @@
+---
+title: "eth_blockNumber"
+description: "Returns the height of the node's chain head."
+---
+
+Returns the block number (hex) of the head of the node's canonical chain.
+
+## Parameters
+
+None.
+
+## Returns
+
+<Params>
+  <Param name="result" type="QUANTITY">The head block number.</Param>
+</Params>
+
+## Example
+
+```bash tab="Request"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_blockNumber", "params": []}'
+```
+
+```json tab="Response"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": "0x<block number>"
+}
+```
+
+## Notes
+
+- Atveno's chain head can change in a reorg. When you need a stable result, wait for enough confirmations as described in [Confirmations & Reorgs](/en/learn/finality).

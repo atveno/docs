@@ -1,0 +1,27 @@
+---
+title: "排錯"
+description: "啟動礦工或連線挖礦入口時的常見錯誤與處理方式。"
+---
+
+| 症狀 | 原因與處理 |
+| --- | --- |
+| `syntax error near unexpected token` 或 `…: No such file or directory` | 指令中還留著 `<endpoint-url>` 這類佔位符。請替換所有佔位符，見[填入你的值](/zh/nodes/atveno-miner#填入你的值) |
+| `Permission denied` | 檔案沒有執行權限。對它執行 `chmod +x`，見[下載](/zh/nodes/atveno-miner#下載) |
+| `cannot execute binary file` 或 `exec format error` | 檔案與機器不符：`atveno-miner` 用於 Linux x86-64，`atveno-miner-macos-arm64` 用於 Apple 晶片的 Mac。用 `uname -m` 確認 |
+| `bad CPU type in executable` | 這台 Mac 使用 Intel 處理器，不支援 |
+| macOS 無法驗證檔案或開發者 | 檔案是用瀏覽器下載的。刪除後[改用 `curl` 下載](/zh/nodes/atveno-miner#下載) |
+| `version 'GLIBC_2.34' not found` | 系統的 glibc 舊於 2.34（例如 Ubuntu 22.04 之前的版本）；請改用較新的 Linux 發行版 |
+| `cuda gpu backend requires NVIDIA driver library libcuda.so.1` | 沒有安裝 NVIDIA 驅動程式，或裝完後還沒重新開機。安裝驅動程式、重新開機，再用 `nvidia-smi` 確認 |
+| `the NVIDIA driver supports CUDA …` 並提示 `update the NVIDIA driver` | 驅動程式太舊，這個礦工無法使用。安裝較新的驅動程式並重新開機 |
+| GPU 自我檢查失敗，或礦工因 CPU 否決 GPU 份額而停止 | 顯示卡、驅動程式或超頻有問題。取消超頻、更新驅動程式後再試 |
+| 礦工停止並出現 `its search reported nothing for … ms` | 某張卡對驅動程式沒有回應。檢查這張卡的轉接線（riser）、電源與超頻，再重新啟動礦工；反覆卡住的卡可以用 `--gpu-devices` 排除 |
+| `the login needs a worker` | `--pool-login` 缺少礦機名稱，請寫成 `<wallet>.<worker>` |
+| `wallet checksum mismatch` | 位址可能打錯了。請從錢包重新複製並核對，不要自行改大小寫 |
+| `the pool refused the login` | 入口不接受這個錢包、礦機名稱、IP 位址或礦工版本，原因會接在訊息後面。等待無法解決：請排除原因、下載最新的發佈版，或洽詢入口營運方。礦工每 60 秒重試一次 |
+| `pool entry is not usable` 並出現 `connecting failed` | 連不上入口。檢查 `--pool-url` 的位址與連接埠，以及防火牆是否允許對外連線；礦工會自行持續重試 |
+| `pool network is poor` | 到入口的連線很慢（500 毫秒以上）、掉資料（2% 以上），或剛斷線過。檢查網路、以網路線代替 Wi-Fi，或選擇離你較近的入口；這段時間仍會繼續挖礦 |
+| `no job from …; trying the next entry` | 入口暫時沒有工作可以派發；你這邊不需要處理。有備援入口時，礦工會先到備援入口挖礦 |
+| 大量 `nonce_v_constraint` 或 `a_hash_above_target` 拒絕 | 礦工與入口預期的礦工版本不同。請下載最新的發佈版 |
+| 大量 `low_difficulty`、`duplicate`、`extranonce_mismatch` 或 `malformed` 拒絕 | 礦工與入口對協議的理解不一致。請停止礦工，附上 `--version` 的輸出[回報](/zh/participate/bug-reports) |
+
+Windows 的問題另見[在 Windows 上挖礦](/zh/nodes/atveno-miner/windows#windows-常見問題)。

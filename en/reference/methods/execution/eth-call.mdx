@@ -1,0 +1,41 @@
+---
+title: "eth_call"
+description: "Simulates a call against a given state without writing to the chain."
+---
+
+Simulates a call in the state at the given block and returns its result, typically to read a contract's view functions. Nothing is written to the chain and no signature is needed.
+
+## Parameters
+
+<Params>
+  <Param name="transaction" type="Object" required>Transaction object: `from`, `to`, `gas`, `gasPrice` or `maxFeePerGas`/`maxPriorityFeePerGas`, `value` and `data` (or `input`), all optional; omit `to` to deploy a contract.</Param>
+  <Param name="block" type="QUANTITY | TAG">Optional, defaults to `latest`. A block number (hex), or `latest`, `earliest` or `pending`. `safe` and `finalized` are rejected (`-39001`); see [Block selectors](/en/reference#block-selectors).</Param>
+</Params>
+
+## Returns
+
+<Params>
+  <Param name="result" type="DATA">The return data; a reverted execution returns an error.</Param>
+</Params>
+
+## Example
+
+```bash tab="Request"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [{"to": "0x<contract address>", "data": "0x<call data>"}, "latest"]}'
+```
+
+```json tab="Response"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": "0x<return data>"
+}
+```
+
+## Notes
+
+- Simulation uses the same environment as block execution, including the header difficulty and base fee.
+- If you get `NotActivated`, the contract uses an opcode that is not currently activated; set the EVM compile target as described in [Compile & Deploy Contracts](/en/build/contracts).
+- The public RPC caps the `gas` parameter and returns `-32005` above the cap; limits will be announced separately on [Network Information](/en/intro/network).

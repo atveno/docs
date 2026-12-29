@@ -1,0 +1,46 @@
+---
+title: "Architecture Overview"
+description: "What the Atveno client is made of, how transactions and mining flow through it, and the three independent axes of deployment role, storage mode and Light."
+---
+
+Atveno's node client, `atvenod`, covers the transaction pool, EVM execution, P2P networking and data storage, along with the chain's core logic: PoDW consensus, block rewards, TensynHash and data recovery. The diagram shows how the components relate.
+
+<Diagram>
+  <DiagramGrid cols={3}>
+    <DiagramNode>Wallets and apps</DiagramNode>
+    <DiagramNode sub="atveno-miner">Miner</DiagramNode>
+    <DiagramNode>P2P peers</DiagramNode>
+    <DiagramArrow />
+    <DiagramArrow label="Stratum" />
+    <DiagramArrow both rows={3} />
+    <DiagramNode>RPC endpoint</DiagramNode>
+    <DiagramNode>Mining endpoint</DiagramNode>
+    <DiagramArrow />
+    <DiagramArrow />
+    <DiagramNode span={3} sub="atvenod" accent>Full node</DiagramNode>
+  </DiagramGrid>
+</Diagram>
+
+## How a transaction reaches the chain
+
+1. A wallet or application signs the transaction locally and submits it to the RPC with `eth_sendRawTransaction`.
+2. The node checks the transaction type, signature, Chain ID, nonce, fees and balance, and accepts it into the transaction pool.
+3. The node selects transactions from the transaction pool, executes them and builds a candidate block.
+4. A miner searches for TensynHash work for the candidate block and submits a solution; the node recomputes the complete work proof and verifies the block content and the execution results.
+5. Valid blocks take part in fork choice by accumulated difficulty and become part of the canonical chain.
+
+Blocks received over P2P go through the same full verification. A solution submitted by a miner, or a block hash broadcast by a peer, never replaces checking the complete block.
+
+## Miners connect to the mining endpoint
+
+`atveno-miner` connects to the mining endpoint and does not need to run a node of its own; see the [Mining Overview](/en/nodes).
+
+## Three independent axes
+
+| Axis | Options | What it decides |
+| --- | --- | --- |
+| Deployment role | `core`, `sentry`, `public-rpc`, `bootnode` | How the node connects and which services it offers |
+| Storage mode | Archive, PrunedFull | How much history is retained, which affects historical queries and proofs |
+| Light | A separate `atveno-lightd` | Keeps no full state; gets evidence from several proof providers and verifies it locally |
+
+Whatever its role and storage mode, every full node verifies blocks under the same chain rules; a role name never means verification can be skipped. See [Node Roles & Storage Modes](/en/nodes/node-roles).

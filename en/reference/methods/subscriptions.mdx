@@ -1,0 +1,10 @@
+---
+title: "WebSocket Subscriptions"
+description: "Subscription methods and supported types on the WebSocket endpoint."
+---
+
+<Callout type="warn" title="Public Testnet">
+  Subscriptions need a WebSocket endpoint. The public Testnet's WSS endpoint will be announced separately on [Network Information](/en/intro/network); without a WSS endpoint, poll for new blocks and logs over HTTP.
+</Callout>
+
+The WebSocket endpoint supports all the [public HTTP methods](/en/reference/methods), plus `eth_subscribe` and `eth_unsubscribe`. Supported subscription types are `logs`, `newHeads`, `newPendingTransactions` and `syncing`; `newPendingTransactions` delivers transaction hashes. After a disconnect, resubscribe and backfill the data you missed.

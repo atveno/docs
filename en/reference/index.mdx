@@ -1,0 +1,22 @@
+---
+title: "JSON-RPC Overview"
+description: "Atveno's JSON-RPC request format, transaction submission and block selectors."
+---
+
+Atveno uses the standard [JSON-RPC 2.0](https://www.jsonrpc.org/specification) request format, with standard method names and parameters that match other EVM chains. The methods the public RPC supports are listed in [Open Methods](/en/reference/methods); the public Testnet's HTTPS endpoint is `https://rpc-testnet.atveno.ai` (see [Network Information](/en/intro/network)). In the examples, `$ATVENO_RPC_URL` stands for the RPC endpoint.
+
+```bash
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}'
+```
+
+Even after an HTTP request completes, check whether the response holds `result` or `error`; the HTTP status code alone does not tell you.
+
+Sign transactions locally and submit them with [`eth_sendRawTransaction`](/en/reference/methods/transactions/eth-sendrawtransaction).
+
+## Block selectors
+
+- Use `latest` or an explicit block number. `safe` and `finalized` are rejected; see [Confirmations & Reorgs](/en/learn/finality) for why.
+- `pending` is the node's current pending view and must not be treated as an included result.
+- Historical queries depend on the data the node retains; beyond its retention it reports history as unavailable (error code `4444`) rather than returning an empty result.

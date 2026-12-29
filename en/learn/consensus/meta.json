@@ -1,0 +1,7 @@
+{
+  "title": "PoDW & Fork Choice",
+  "pages": [
+    "block-validation",
+    "fork-choice"
+  ]
+}

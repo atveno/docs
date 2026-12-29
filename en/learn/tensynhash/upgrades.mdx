@@ -1,0 +1,12 @@
+---
+title: "Upgrades by Height"
+description: "The era and upgrade rules for changing TensynHash parameters at a committed height."
+---
+
+A running TensynHash chain can change its work rules at a committed height N by adding a new **era** to the upgrade schedule in its chain specification:
+
+- The genesis-committed settings are era 0; each upgrade starts a new era at a height set in the chain specification.
+- Blocks below height N keep the old era's rules forever.
+- The Chain ID and genesis hash stay the same; the chain does not need a reset.
+
+Before an upgrade, every node, mining endpoint and miner needs a release that supports the new era. Upgrade heights and the matching releases will be announced in advance.

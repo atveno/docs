@@ -1,0 +1,14 @@
+---
+title: "帳戶與狀態"
+description: "查詢餘額、nonce、程式碼、儲存與證明的方法。"
+---
+
+| 方法 | 說明 |
+| --- | --- |
+| [`eth_getBalance`](/zh/reference/methods/state/eth-getbalance) | 原生代幣餘額 |
+| [`eth_getTransactionCount`](/zh/reference/methods/state/eth-gettransactioncount) | 帳戶 nonce |
+| `eth_getCode` | 合約執行期程式碼 |
+| `eth_getStorageAt`、`eth_getStorageValues` | 合約儲存值 |
+| `eth_getAccount`、`eth_getAccountInfo` | 帳戶狀態 |
+| `eth_getProof` | 帳戶與儲存證明（[EIP-1186](https://eips.ethereum.org/EIPS/eip-1186)） |
+| `eth_accounts` | 回傳空清單；公開 RPC 不保管帳戶 |

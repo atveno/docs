@@ -1,0 +1,57 @@
+---
+title: "eth_getLogs"
+description: "Returns logs matching addresses, topics and a block range."
+---
+
+Returns the event logs in a range of blocks that match a filter.
+
+## Parameters
+
+<Params>
+  <Param name="filter" type="Object" required>The filter, with the fields below.</Param>
+</Params>
+
+<Params>
+  <Param name="fromBlock" type="QUANTITY | TAG">First block, defaults to `latest`.</Param>
+  <Param name="toBlock" type="QUANTITY | TAG">Last block, defaults to `latest`.</Param>
+  <Param name="address" type="DATA | Array<DATA>">One or more contract addresses.</Param>
+  <Param name="topics" type="Array">Up to 4 positions; each is `null`, one topic, or an array of topics (any may match).</Param>
+  <Param name="blockHash" type="DATA, 32 bytes">Query this single block only; leave out `fromBlock` and `toBlock` when using it.</Param>
+</Params>
+
+## Returns
+
+<Params>
+  <Param name="result" type="Array<Object>">An array of log objects. The example shows common fields only.</Param>
+</Params>
+
+## Example
+
+```bash tab="Request"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_getLogs", "params": [{"fromBlock": "0x<from block>", "toBlock": "0x<to block>", "address": "0x<contract address>", "topics": ["0x<event signature hash>"]}]}'
+```
+
+```json tab="Response"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": [
+    {
+      "address": "0x<contract address>",
+      "topics": ["0x<event signature hash>"],
+      "data": "0x<event data>",
+      "blockNumber": "0x<block number>",
+      "transactionHash": "0x<transaction hash>",
+      "logIndex": "0x<log index>",
+      "removed": false
+    }
+  ]
+}
+```
+
+## Notes
+
+- Query in segments with explicit `fromBlock`/`toBlock` block numbers. Exceeding the caps on the range or on the number of addresses and topics returns `-32005`; limits will be announced separately on [Network Information](/en/intro/network).
+- A reorg can invalidate logs already returned. When following events continuously, handle reorgs as described in [Events & Reorg Handling](/en/build/events).

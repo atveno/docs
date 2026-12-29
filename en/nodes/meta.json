@@ -1,0 +1,18 @@
+{
+  "title": "Nodes & Mining",
+  "description": "Mine with atveno-miner and run nodes",
+  "root": true,
+  "pages": [
+    "---Mining---",
+    "index",
+    "atveno-miner",
+    "connection",
+    "compute-pioneer",
+    "---Nodes---",
+    "node-roles",
+    "install",
+    "local-devnet",
+    "light-daemon",
+    "monitoring"
+  ]
+}

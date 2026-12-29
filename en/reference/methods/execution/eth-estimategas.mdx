@@ -1,0 +1,42 @@
+---
+title: "eth_estimateGas"
+description: "Estimates the gas a transaction needs."
+---
+
+Simulates the transaction in the state at the given block and returns an amount of gas sufficient for it to succeed.
+
+## Parameters
+
+<Params>
+  <Param name="transaction" type="Object" required>Transaction object: `from`, `to`, `gas`, `gasPrice` or `maxFeePerGas`/`maxPriorityFeePerGas`, `value` and `data` (or `input`), all optional; omit `to` to deploy a contract.</Param>
+  <Param name="block" type="QUANTITY | TAG">Optional, defaults to `latest`. A block number (hex), or `latest`, `earliest` or `pending`. `safe` and `finalized` are rejected (`-39001`); see [Block selectors](/en/reference#block-selectors).</Param>
+</Params>
+
+## Returns
+
+<Params>
+  <Param name="result" type="QUANTITY">The estimated gas.</Param>
+</Params>
+
+## Example
+
+```bash tab="Request"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_estimateGas", "params": [{"from": "0x<address>", "to": "0x<contract address>", "data": "0x<call data>"}]}'
+```
+
+```json tab="Response"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": "0x<gas>"
+}
+```
+
+## Notes
+
+- The estimate reflects the state at query time; if the state changes before you send, actual usage can differ.
+- Simulation uses the same environment as block execution, including the header difficulty and base fee.
+- If you get `NotActivated`, the contract uses an opcode that is not currently activated; set the EVM compile target as described in [Compile & Deploy Contracts](/en/build/contracts).
+- The public RPC caps the `gas` parameter and returns `-32005` above the cap; limits will be announced separately on [Network Information](/en/intro/network).

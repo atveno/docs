@@ -1,0 +1,22 @@
+---
+title: "Signing & Submitting"
+description: "Sign locally, submit with eth_sendRawTransaction, and common errors."
+---
+
+1. Sign the transaction in your wallet or a signer you control, with the correct Chain ID, nonce and fee fields.
+2. Submit the signed transaction with `eth_sendRawTransaction` and keep the returned transaction hash.
+3. Query the receipt with `eth_getTransactionReceipt` and check its `status`, then wait per your confirmation policy; see [Confirmations & Reorgs](/en/learn/finality).
+
+The public RPC never holds keys or signs for you; supported methods are listed in [Open Methods](/en/reference/methods). Private keys and recovery phrases belong only in a wallet or a controlled signing environment.
+
+## Common errors
+
+| Symptom | Check first |
+| --- | --- |
+| `invalid chain id` or the transaction is rejected | Whether your wallet or tool uses this chain's Chain ID |
+| Unsupported transaction type | Whether your tool sends blob or EIP-7702 transactions by default |
+| `nonce too low` / `nonce too high` | The account's current nonce (`eth_getTransactionCount`) and pending transactions |
+| Insufficient balance | Whether you hold enough of this chain's native token for `gas × price` plus the amount sent |
+| Transaction never gets included | Whether the priority fee is too low or `maxFeePerGas` is below the current base fee |
+
+See [Error Codes](/en/reference/errors) for the full list.

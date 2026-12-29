@@ -1,0 +1,19 @@
+---
+title: "EVM Compatibility"
+description: "The EVM instruction set Atveno's execution layer uses, and what to watch for during development: opcodes, precompiles, contract creation rules, transaction types and limits on common deployment tools."
+---
+
+Atveno's execution layer uses the EVM's London instruction set, and every block since genesis executes under it. Features added in later EVM versions are not available, such as `PUSH0` from Shanghai and transient storage from Cancun.
+
+## At a glance
+
+- When compiling contracts you **must** set the EVM target to `london`; see [Compile & Deploy Contracts](/en/build/contracts).
+- Transactions must carry an EIP-155 Chain ID, and only types 0, 1 and 2 are accepted; see [Transaction Types](/en/build/transactions).
+- Keyless deployment does not work, but the common CREATE2 deployer and Multicall3 are already deployed on the public Testnet; see [Keyless Deployments & Multicall3](/en/build/differences/keyless-deployments).
+- `block.difficulty` returns the PoW difficulty and is not a source of randomness.
+- The header's `nonce` and `mixHash` hold the PoDW work proof, not Ethash values; tools that read them need adapting. See [Header Binding](/en/learn/tensynhash/header-binding).
+- The RPC does not support the `safe` and `finalized` block tags; set your own confirmation policy.
+
+## What matches other EVM chains
+
+Apart from the points above, the account model, ABI, event logs, gas accounting, JSON-RPC request format and Solidity syntax match other EVM chains. Most EVM wallets, libraries and developer tools work once they are set up for Atveno (network parameters, compile target and confirmation policy); test your own toolchain before relying on it.

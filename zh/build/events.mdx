@@ -1,0 +1,40 @@
+---
+title: "事件監聽與重組處理"
+description: "用 eth_getLogs 與 WSS 訂閱讀取合約事件，並在鏈重組時撤回與補查。"
+---
+
+合約事件以日誌（log）的形式記錄在交易回執中。讀取事件有兩種方式：用 HTTP 的 `eth_getLogs` 分段補查，或用 WebSocket 的 `logs` 訂閱即時接收。Atveno 的鏈頭可能因重組而改變，監聽程式必須能撤回已處理的事件並重新補查。
+
+<Callout type="warn" title="公開測試網">
+  訂閱需要 WebSocket（WSS）端點。公開測試網的 WSS 端點將另行公佈於[網路資訊](/zh/intro/network)；沒有 WSS 端點時，用 `eth_getLogs` 輪詢。
+</Callout>
+
+## 兩種讀取方式
+
+| 方式 | 適合 | 限制 |
+| --- | --- | --- |
+| [`eth_getLogs`](/zh/reference/methods/logs/eth-getlogs)（HTTP） | 補查歷史、斷線後恢復、定期核對 | 使用明確的區塊號。RPC 對每次查詢的區塊範圍、位址與主題數設有上限，超過時回傳 `-32005`；上限將另行公佈於[網路資訊](/zh/intro/network) |
+| `eth_subscribe` 的 `logs` 訂閱（WSS） | 即時接收新事件 | 斷線後要重新訂閱，並補查斷線期間的區塊，見 [WebSocket 訂閱](/zh/reference/methods/subscriptions) |
+
+HTTP 過濾器（`eth_newFilter`、`eth_getFilterChanges`）在重新連線或更換端點後可能失效，不適合當作唯一的事件來源。
+
+## 建議流程
+
+1. **記錄進度**：保存最後一個已處理區塊的區塊號與區塊哈希。
+2. **分段補查**：先用 `eth_blockNumber` 取得鏈頭，再從上次的進度往後，以明確的 `fromBlock` 與 `toBlock` 分段呼叫 `eth_getLogs`，每段不超過 RPC 的範圍上限。區塊號不能與 `latest` 混用。
+3. **即時接收**：補到鏈頭後改用 `logs` 訂閱接收新事件。
+4. **確認後才入帳**：事件所在區塊達到你設定的確認數後，才把它視為完成。建議確認數將另行公佈於[網路資訊](/zh/intro/network)。
+5. **檢查連續性**：每處理一個新區塊，確認它的 `parentHash` 等於你記錄的上一個區塊哈希；不一致就代表發生了重組。
+
+```bash title="補查一段區塊"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"eth_getLogs","params":[{"fromBlock":"0x<起始區塊>","toBlock":"0x<結束區塊>","address":"0x<合約位址>","topics":["0x<事件簽名哈希>"]}]}'
+```
+
+## 處理重組
+
+- **撤回事件**：訂閱收到 `removed` 為 `true` 的日誌時，撤回由這筆日誌產生的記錄。
+- **回退到共同祖先**：發現記錄的區塊哈希已不在規範鏈上（用 `eth_getBlockByNumber` 查同一高度得到不同的哈希）時，往回找到仍在規範鏈上的區塊，撤回其後的所有記錄，再依新的規範鏈補查。
+- **用唯一鍵去重**：以 `blockHash` 加 `logIndex`，或 `transactionHash` 加 `logIndex` 作為事件的唯一鍵。區塊號只代表高度，重組前後同一高度可能是不同的區塊。
+- **定期核對**：斷線或服務限制都可能漏掉通知，定期用已保存的區塊哈希核對鏈的連續性，不要只依賴即時訂閱。

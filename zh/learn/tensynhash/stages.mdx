@@ -1,0 +1,36 @@
+---
+title: "三個階段"
+description: "A-hash、KDA T-bridge 與 V-hash 各自的運算與輸出。"
+---
+
+| 階段 | 運算 | 輸出 |
+| --- | --- | --- |
+| 區塊頭轉換 | 以 `ATVHASH` 為域標籤對區塊頭做 BLAKE3，並綁定區塊時間戳 | P，40 位元組 |
+| 工作準備 | 由 head 導出初始狀態 S0，做固定的 3×3 卷積，再套用 LeakyReLU（負斜率 1/8） | 唯讀的 C（INT32 Q8） |
+| A-hash | 以 BLAKE3 對 P 與 `nonce_a` 計算哈希 | H_a，32 位元組 |
+| KDA T-bridge | QM5 線路回饋、通道保留、帶 HardTanh 截斷的誤差修正、定向寫入與查詢，最後以 BLAKE3 做輸出綁定 | vhead（40 位元組）與 N_v（2 位元組） |
+| V-hash | 對 T-bridge 的輸出與 `nonce_v` 計算最終哈希 | H_v，32 位元組 |
+
+<Diagram>
+  <DiagramNode>區塊頭</DiagramNode>
+  <DiagramArrow />
+  <DiagramNode>區塊頭輸入 P</DiagramNode>
+  <DiagramArrow />
+  <DiagramNode sub="nonce_a">A-hash</DiagramNode>
+  <DiagramArrow />
+  <DiagramNode decision aside="否：回到 A-hash">a_pass？</DiagramNode>
+  <DiagramArrow label="是" />
+  <DiagramNode>KDA T-bridge</DiagramNode>
+  <DiagramArrow />
+  <DiagramNode sub="nonce_v">V-hash</DiagramNode>
+  <DiagramArrow />
+  <DiagramNode decision>v_pass？</DiagramNode>
+  <DiagramArrow label="是" />
+  <DiagramNode accent>有效的工作證明</DiagramNode>
+</Diagram>
+
+T-bridge 借用了線性注意力模型 KDA（Kimi Linear）的通道保留、預測誤差與鍵定向的秩一更新；但參數由哈希導出而非訓練得來，也沒有訓練投影、Swish、RMSNorm 或跨候選的遞迴序列。每個候選獨立讀取工作的初始狀態，候選之間不傳遞狀態。
+
+T-bridge 內的 QM5 以候選的鍵初始化一個固定五量子位元線路的 32 個振幅，按固定順序套用 H、CNOT、CZ、Toffoli 共八個閘，在經典硬體上以整數運算精確模擬。四個由哈希導出的抽樣值選出四個列索引（meas）：這些列在記憶更新中的保留係數設為 255/256，meas 也會進入輸出綁定。整個過程不使用量子設備或外部隨機源，每個節點的結果都相同。「量子友好」指的就是這個設計，不代表量子加速或抗量子密碼學。
+
+T-bridge 只對通過 A 門檻的候選執行。

@@ -1,0 +1,52 @@
+---
+title: "eth_getBlockByNumber"
+description: "Returns a block by number or tag."
+---
+
+Returns a block on the canonical chain by number or tag.
+
+## Parameters
+
+<Params>
+  <Param name="block" type="QUANTITY | TAG" required>A block number (hex), or `latest`, `earliest` or `pending`. `safe` and `finalized` are rejected (`-39001`); see [Block selectors](/en/reference#block-selectors).</Param>
+  <Param name="fullTransactions" type="Boolean" required>`true` returns full transaction objects, `false` only their hashes.</Param>
+</Params>
+
+## Returns
+
+<Params>
+  <Param name="result" type="Object | null">The block object, or `null` when the block is not found. The example shows common fields only.</Param>
+</Params>
+
+## Example
+
+```bash tab="Request"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_getBlockByNumber", "params": ["latest", false]}'
+```
+
+```json tab="Response"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "number": "0x<block number>",
+    "hash": "0x<block hash>",
+    "parentHash": "0x<parent hash>",
+    "miner": "0x<beneficiary>",
+    "difficulty": "0x<difficulty>",
+    "baseFeePerGas": "0x<base fee>",
+    "gasUsed": "0x<gas used>",
+    "timestamp": "0x<timestamp>",
+    "transactions": ["0x<transaction hash>"],
+    "uncles": []
+  }
+}
+```
+
+## Notes
+
+- `difficulty` is the block's difficulty; `uncles` lists the hashes of included ommers; `baseFeePerGas` is the EIP-1559 base fee.
+- Blocks have no `withdrawalsRoot`, blob gas fields or `parentBeaconBlockRoot`.
+- Historical queries depend on the data the node retains; beyond that range the node returns `4444` rather than an empty result.

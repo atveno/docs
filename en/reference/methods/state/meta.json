@@ -1,0 +1,7 @@
+{
+  "title": "Accounts and State",
+  "pages": [
+    "eth-getbalance",
+    "eth-gettransactioncount"
+  ]
+}

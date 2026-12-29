@@ -1,0 +1,15 @@
+---
+title: "閘道限制"
+description: "公開 RPC 設有的資源上限類型。"
+---
+
+公開 RPC 對下列請求設有資源上限：
+
+- `eth_getLogs` 的區塊範圍，以及位址與主題的數量
+- `eth_getProof` 每次查詢的儲存位置數
+- `eth_getProof` 與 `eth_getAccount` 可查詢的區塊，只限較近的區塊
+- `eth_feeHistory` 每次查詢的區塊數
+- `eth_call` 與 `eth_estimateGas` 的 `gas` 參數
+- JSON-RPC 批次請求的項目數
+
+超過上限時回傳 `-32005`；請求主體或批次過大時可能回傳 `-32600`，見[錯誤碼](/zh/reference/errors)。各項的實際數值，以及請求頻率與狀態保留範圍，將另行公佈於[網路資訊](/zh/intro/network)。

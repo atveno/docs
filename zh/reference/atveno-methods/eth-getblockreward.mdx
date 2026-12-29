@@ -1,0 +1,27 @@
+---
+title: "eth_getBlockReward"
+description: "讀取規範鏈上某個區塊實際發放的獎勵。"
+---
+
+讀取規範鏈上某個區塊實際發放的獎勵。公開 RPC 可用。
+
+```json
+{ "jsonrpc": "2.0", "id": 1, "method": "eth_getBlockReward", "params": ["0x<區塊哈希>"] }
+```
+
+| 欄位 | 類型 | 含義 |
+| --- | --- | --- |
+| `version` | 整數 | 回應格式的版本，目前為 `1` |
+| `blockHash` | 32 位元組 DATA | 規範鏈上的區塊哈希 |
+| `blockNumber` | QUANTITY | 區塊高度 |
+| `beneficiary` | 20 位元組 DATA | 區塊受益人 |
+| `minerReward` | QUANTITY | 基礎獎勵加叔塊收錄獎勵，單位 wei，**不含**交易手續費 |
+| `uncles` | 陣列 | 與區塊內叔塊順序一致 |
+| `uncles[].hash` | DATA | 被收錄叔塊的哈希 |
+| `uncles[].number` | QUANTITY | 被收錄叔塊的高度 |
+| `uncles[].beneficiary` | DATA | 叔塊受益人 |
+| `uncles[].reward` | QUANTITY | 該叔塊實得的獎勵，單位 wei |
+
+未知區塊、區塊內容不可用、創世區塊或目前不在規範鏈上的區塊回傳 `null`。
+
+優先費需要依該區塊每筆交易的回執計算；基礎費被銷毀，不分配給任何人。叔塊內的交易沒有執行，叔塊受益人只獲得 `uncles[].reward`。

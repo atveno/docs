@@ -1,0 +1,74 @@
+---
+title: "Compile & Deploy Contracts"
+description: "Set the EVM target to London in Foundry, Hardhat and Remix, then deploy and check your contracts."
+---
+
+Atveno contracts must use `london` as the EVM compile target. From Solidity 0.8.20, the compiler defaults to Shanghai or a later target and emits the `PUSH0` instruction; such a contract halts with `NotActivated` on deployment or when it reaches that instruction, consuming all of the transaction's gas.
+
+**Set the EVM target to `london` explicitly in every project.** You can keep using recent compiler versions.
+
+## Set the London compiler target
+
+<Tabs items={["Foundry", "Hardhat", "Remix"]}>
+
+<Tab value="Foundry">
+
+```toml title="foundry.toml"
+[profile.default]
+evm_version = "london"
+```
+
+Deploy with the target network's RPC and Chain ID (parameters in [Network Information](/en/intro/network)):
+
+```bash
+forge create src/Counter.sol:Counter \
+  --rpc-url "$ATVENO_RPC_URL" \
+  --chain-id "$ATVENO_CHAIN_ID" \
+  --private-key "$PRIVATE_KEY" \
+  --broadcast
+```
+
+</Tab>
+
+<Tab value="Hardhat">
+
+```js title="hardhat.config.js"
+module.exports = {
+  solidity: {
+    version: "0.8.24",
+    settings: { evmVersion: "london" },
+  },
+  networks: {
+    atveno: {
+      url: process.env.ATVENO_RPC_URL,
+      chainId: Number(process.env.ATVENO_CHAIN_ID),
+      accounts: [process.env.PRIVATE_KEY],
+    },
+  },
+};
+```
+
+</Tab>
+
+<Tab value="Remix">
+
+In the **Solidity Compiler** panel's advanced settings, choose `london` as the **EVM Version** before compiling. The full wallet connection and deployment flow is in the [Quickstart](/en/build).
+
+</Tab>
+
+</Tabs>
+
+## Check dependencies and prebuilt artifacts
+
+- Libraries, inline assembly and prebuilt bytecode from third parties must also run under the `london` target. Changing only the compiler target does not make source that depends on newer EVM features compatible.
+- Contracts that use `transient`, `tstore`/`tload` or `mcopy` cannot run.
+- If you need the CREATE2 deployer or Multicall3, see [Keyless Deployments & Multicall3](/en/build/differences/keyless-deployments).
+
+After compiling, check in the artifact's metadata that the `evmVersion` actually used is `london`.
+
+## After deploying
+
+1. Look up the receipt by transaction hash, check that `status` is `0x1`, and take the contract address from `contractAddress`.
+2. Use `eth_getCode` to confirm the address has non-empty code.
+3. Wait for further blocks per your confirmation policy; see [Confirmations & Reorgs](/en/learn/finality).
+4. Keep the source, compiler version, full compiler settings, ABI, contract address and deployment transaction hash.

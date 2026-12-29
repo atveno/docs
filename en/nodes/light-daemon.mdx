@@ -1,0 +1,75 @@
+---
+title: "Light Daemon"
+description: "Configuring atveno-lightd, its proof providers and its read methods."
+---
+
+`atveno-lightd` fetches evidence from several proof providers and serves reads after verifying them locally. It needs no full-node snapshot or history database. For how it works, see [Light Client & Proofs](/en/learn/light).
+
+`atveno-lightd` releases, the Testnet chain specification name and public proof provider endpoints are to be announced.
+
+## Prepare proof providers
+
+You need two to four proof providers whose `stable_id`, operator domain and HTTP endpoint are all distinct. Each provider is an Archive or PrunedFull full node with the evidence API enabled, and they should be run independently by different operators. Bootnodes only handle discovery and never count toward the number of providers.
+
+Remote endpoints must use HTTPS; plain HTTP is only allowed on loopback or private addresses.
+
+## Configuration
+
+```toml title="/etc/atveno/light.toml"
+schema_version = 1
+node_name = "light-a"
+chain_spec = "[To be announced]"
+
+# RPC and health listeners; keep them on loopback or a private network
+listen_addr = "127.0.0.1:9750"
+metrics_addr = "127.0.0.1:9751"
+
+# Optional: persist verified headers for restart recovery; not a trusted checkpoint
+state_path = "/var/lib/atveno/light/header-state.bin"
+
+[[proof_providers]]
+stable_id = "provider-a"
+operator_domain = "provider-a.example"
+http_url = "https://proof-a.example/rpc"
+
+[[proof_providers]]
+stable_id = "provider-b"
+operator_domain = "provider-b.example"
+http_url = "https://proof-b.example/rpc"
+```
+
+Replace the example provider identities and URLs with real ones. The file can also set the log file, format, level and rotation.
+
+## Start
+
+```bash
+atveno-lightd --config /etc/atveno/light.toml --check-config
+atveno-lightd --config /etc/atveno/light.toml
+```
+
+- `--config` defaults to `/etc/atveno/light.toml`.
+- `--check-config` only checks the file and chain specification; it does not contact providers or bind any port.
+- On a normal start it checks every provider before listening. If any provider is unreachable, disagrees or does not implement the evidence protocol, the process does not start.
+
+## Read methods
+
+| Kind | Methods |
+| --- | --- |
+| Standard reads (verified locally) | `eth_chainId`, `net_version`, `eth_blockNumber`, `eth_getBalance`, `eth_getTransactionCount`, `eth_getStorageAt` |
+| Proof reads | The `atveno_*` header, account, storage, transaction and receipt proof methods; see [Light Read Methods](/en/reference/atveno-methods/light-methods) |
+
+These are rejected: batch requests, `eth_call` and trace methods, the `pending`/`safe`/`finalized` tags, EIP-1898 block objects, decimal or JSON-number block references, and any method not listed. `latest` is pinned to the verified head and `earliest` means the genesis block.
+
+## Transaction relay (optional)
+
+Only with `[signed_tx_relay]` configured does Light accept `eth_sendRawTransaction`, forwarding the transaction bytes unchanged to the configured endpoint. It does not sign, decode or execute them; the relay must return the same transaction hash Light computes locally and should be independent of all proof providers.
+
+## Readiness and monitoring
+
+| Path | Description |
+| --- | --- |
+| `/health`, `/healthz` | Process state |
+| `/ready`, `/readyz` | Returns the state when ready; returns error `-32011` when the provider quorum is not ready |
+| `/metrics` (`metrics_addr`) | Prometheus metrics |
+
+Ready means: the chain specification passed validation, every provider passed the identity and evidence protocol checks, a fresh quorum-agreed head has been completely verified, and the listeners are bound. If too few providers remain available, reads fail and it reports not ready rather than serving stale or unverified values.

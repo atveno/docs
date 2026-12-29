@@ -1,0 +1,36 @@
+---
+title: "eth_chainId"
+description: "Returns the chain's Chain ID."
+---
+
+Returns the Chain ID (hex) of the chain the node follows. Wallets use it to check the network, and signed transactions must carry the same Chain ID (EIP-155) or they are rejected. The public Testnet's Chain ID is `20261117` (`0x13528fd`); see [Network Information](/en/intro/network).
+
+## Parameters
+
+None.
+
+## Returns
+
+<Params>
+  <Param name="result" type="QUANTITY">The Chain ID.</Param>
+</Params>
+
+## Example
+
+```bash tab="Request"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_chainId", "params": []}'
+```
+
+```json tab="Response"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": "0x13528fd"
+}
+```
+
+## Notes
+
+- `net_version` returns the network ID as a decimal string and cannot replace `eth_chainId` for signing.

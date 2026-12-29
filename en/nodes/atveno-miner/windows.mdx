@@ -1,0 +1,70 @@
+---
+title: "Mining on Windows"
+description: "Run atveno-miner on Windows 10 or 11 through WSL 2, on NVIDIA GPUs or the CPU."
+---
+
+`atveno-miner` has no Windows version. On Windows, the Linux version runs in WSL 2 (Windows Subsystem for Linux), which runs Ubuntu alongside Windows and reaches your NVIDIA cards through the normal Windows driver. CPU mining needs no NVIDIA card or driver; skip step 1 and the `nvidia-smi` checks.
+
+## Requirements
+
+| | |
+| --- | --- |
+| Windows | Windows 11, or Windows 10 version 21H2 or newer, on a 64-bit x86 PC. |
+| Virtualization | Turned on in the BIOS or UEFI settings (Intel VT-x, AMD-V or SVM). Most PCs have it on already. |
+| GPU and driver (GPU mining) | NVIDIA RTX 20 series or newer, with the normal Windows driver, version 580 or newer. WSL uses this driver; install no other. |
+
+<Steps>
+<Step>
+
+### Update the NVIDIA driver
+
+Install the latest driver for your card from NVIDIA's website or the NVIDIA app, then restart Windows. In Command Prompt or PowerShell, `nvidia-smi` must list every card and a driver version of 580 or newer.
+
+</Step>
+<Step>
+
+### Install WSL and Ubuntu
+
+Open Command Prompt or PowerShell as administrator (right-click it in the Start menu and choose **Run as administrator**), then run:
+
+```text
+wsl --install
+```
+
+On a PC without WSL, the first run installs only WSL and asks you to restart; after the restart, run `wsl --install` again to install Ubuntu. Ubuntu then asks you to create a user name and password, which are for Ubuntu only. Check with `wsl -l -v`: it must show Ubuntu with `2` in the `VERSION` column.
+
+</Step>
+<Step>
+
+### Open Ubuntu
+
+From here on, run every command in **Ubuntu** (open it from the Start menu), not in Command Prompt or PowerShell. Right-click to paste; `Ctrl-V` does not paste. Check that `nvidia-smi` lists the same cards as in Windows.
+
+Do not install an NVIDIA driver inside Ubuntu, for example with `ubuntu-drivers` or `apt install nvidia-…`: WSL already uses the Windows driver, and a second driver breaks it.
+
+</Step>
+<Step>
+
+### Download and mine
+
+In Ubuntu, follow [Download](/en/nodes/atveno-miner#download) (the **Linux** tab) and [Start mining](/en/nodes/atveno-miner#start-mining). Press `Ctrl-C` to stop. The `Fan` column shows `-` on cards that do not report their fan speed, as on many laptops; mining is not affected.
+
+</Step>
+</Steps>
+
+## Keep it running
+
+- Keep the Ubuntu window open; you can minimize it. Closing it stops the miner, even one started with `nohup`.
+- Stop Windows from sleeping: in **Settings → System → Power** (on laptops **Power & battery**), set the time before sleep when plugged in to **Never**.
+- After Windows restarts, for example for an update, open Ubuntu and run the mining command again.
+
+## Troubleshooting on Windows
+
+| Symptom | What to do |
+| --- | --- |
+| `wsl --install` fails with `0x80370102` or a message about virtualization | Turn on Intel VT-x, AMD-V or SVM in the BIOS or UEFI settings, then run `wsl --install` again |
+| `wsl` is not recognized | Windows is too old; install the Windows updates or upgrade to Windows 11 |
+| `nvidia-smi: command not found` in Ubuntu, or `cuda gpu backend requires NVIDIA driver library libcuda.so.1` | Update the Windows NVIDIA driver, run `wsl --update` and then `wsl --shutdown` in Command Prompt or PowerShell, and open Ubuntu again |
+| `version 'GLIBC_2.34' not found` | The Ubuntu in WSL is older than 22.04. In Command Prompt or PowerShell, run `wsl --install -d Ubuntu-24.04`, then use **Ubuntu 24.04** from the Start menu |
+
+For anything else, see [Troubleshooting](/en/nodes/connection/troubleshooting).

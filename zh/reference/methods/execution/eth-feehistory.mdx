@@ -1,0 +1,48 @@
+---
+title: "eth_feeHistory"
+description: "查詢近期區塊的基礎費與優先費分布。"
+---
+
+回傳一段區塊的基礎費、Gas 使用率與優先費百分位，用來設定 EIP-1559 交易的 `maxFeePerGas` 與 `maxPriorityFeePerGas`。
+
+## 參數
+
+<Params>
+  <Param name="blockCount" type="QUANTITY" required>要查詢的區塊數；公開 RPC 對區塊數設有上限，超過時回傳 `-32005`；上限將另行公佈於[網路資訊](/zh/intro/network)。</Param>
+  <Param name="newestBlock" type="QUANTITY | TAG" required>範圍中最新的區塊。區塊號（十六進位），或 `latest`、`earliest`、`pending`。`safe` 與 `finalized` 會被拒絕（`-39001`），見[區塊選擇器](/zh/reference#區塊選擇器)。</Param>
+  <Param name="rewardPercentiles" type="Array<Number>">0 到 100 的遞增百分位，例如 `[25, 75]`；省略時不回傳 `reward`。</Param>
+</Params>
+
+## 回傳
+
+<Params>
+  <Param name="oldestBlock" type="QUANTITY">範圍中最舊的區塊號。</Param>
+  <Param name="baseFeePerGas" type="Array<QUANTITY>">每個區塊的基礎費，最後多一項為下一個區塊的基礎費。</Param>
+  <Param name="gasUsedRatio" type="Array<Number>">每個區塊的 Gas 使用率。</Param>
+  <Param name="reward" type="Array<Array<QUANTITY>>">每個區塊在各百分位的優先費。</Param>
+</Params>
+
+## 範例
+
+```bash tab="請求"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_feeHistory", "params": ["0x5", "latest", [25, 75]]}'
+```
+
+```json tab="回應"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "oldestBlock": "0x<最舊區塊>",
+    "baseFeePerGas": ["0x<基礎費>"],
+    "gasUsedRatio": [0.5],
+    "reward": [["0x<第 25 百分位小費>", "0x<第 75 百分位小費>"]]
+  }
+}
+```
+
+## 注意事項
+
+- 基礎費被銷毀，優先費歸區塊受益人，見[手續費與估算](/zh/build/transactions/fees)。

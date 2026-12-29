@@ -1,0 +1,36 @@
+---
+title: "Light Client & Proofs"
+description: "How the Light verifier gets evidence from several proof providers and verifies headers and account, storage, transaction and receipt proofs locally."
+---
+
+The Light verifier `atveno-lightd` does not sync the full chain and does not trust any single node. It fetches complete headers and proofs from several independently operated proof providers and only answers a query after verifying them locally.
+
+<Diagram>
+  <DiagramGrid cols={2}>
+    <DiagramNode sub="Archive / PrunedFull">Proof provider A</DiagramNode>
+    <DiagramNode sub="Archive / PrunedFull">Proof provider B</DiagramNode>
+    <DiagramArrow label="Headers and proofs" />
+    <DiagramArrow label="Headers and proofs" />
+    <DiagramNode span={2} sub="atveno-lightd" accent>Local verification</DiagramNode>
+  </DiagramGrid>
+  <DiagramArrow label="Verified results" />
+  <DiagramNode>Wallets and apps</DiagramNode>
+</Diagram>
+
+## How it works
+
+1. **Preflight**: before serving, it checks each provider's evidence protocol version and the Chain ID, genesis hash and policy hash it advertises.
+2. **Own fork choice**: it fetches complete headers, verifies proof of work, difficulty and accumulated difficulty locally, and picks the canonical head itself. A provider's head is only a sync target.
+3. **Agreement**: every query needs agreeing, locally verified responses from at least two independent providers; it does not simply take the first two answers.
+
+## What it verifies
+
+| Data | Proof |
+| --- | --- |
+| Block headers | The complete header chain, including the work proof and accumulated difficulty |
+| Account state and storage values | EIP-1186 account and storage proofs |
+| Transaction and receipt inclusion | Ordered proofs into the transaction and receipt tries |
+
+The matching read methods are listed in [Light Read Methods](/en/reference/atveno-methods/light-methods). Light also serves six standard reads, `eth_chainId`, `net_version`, `eth_blockNumber`, `eth_getBalance`, `eth_getTransactionCount` and `eth_getStorageAt`, whose results are verified locally as well.
+
+How far back historical queries reach depends on the history the providers retain. See [Light Daemon](/en/nodes/light-daemon) for deployment.

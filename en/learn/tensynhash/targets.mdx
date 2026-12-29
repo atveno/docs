@@ -1,0 +1,13 @@
+---
+title: "Two Targets"
+description: "How the A gate and the difficulty target together decide whether a result is valid."
+---
+
+A valid result must pass two comparisons:
+
+| Target | Check | Role |
+| --- | --- | --- |
+| T_a (A gate) | LE64(last 8 bytes of H_a) ≤ T_a | A fixed value set in the chain specification. It only admits candidates into T-bridge and does not change with network difficulty |
+| T_v (difficulty target) | LE256(H_v) ≤ BE256(T_v) | The only target adjusted with mining difficulty; the smaller T_v, the higher the difficulty |
+
+These two levels are what "Dyadic" in PoDW refers to. Both comparisons include equality. Targets are verification inputs and are not written into the hash inputs; changing a target does not change either digest.

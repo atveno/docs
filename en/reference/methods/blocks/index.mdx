@@ -1,0 +1,14 @@
+---
+title: "Blocks"
+description: "Query blocks, headers, receipts, ommers and block rewards."
+---
+
+| Method | Description |
+| --- | --- |
+| [`eth_getBlockByNumber`](/en/reference/methods/blocks/eth-getblockbynumber), `eth_getBlockByHash` | A block and its transactions |
+| `eth_getHeaderByNumber`, `eth_getHeaderByHash` | A block header |
+| `eth_getBlockReceipts` | All receipts in a block |
+| `eth_getBlockTransactionCountByNumber`, `eth_getBlockTransactionCountByHash` | Number of transactions in a block |
+| `eth_getUncleByBlockNumberAndIndex`, `eth_getUncleByBlockHashAndIndex` | An included ommer |
+| `eth_getUncleCountByBlockNumber`, `eth_getUncleCountByBlockHash` | Number of ommers |
+| `eth_getBlockReward` | The reward a block actually paid; see [Atveno Methods](/en/reference/atveno-methods/eth-getblockreward) |

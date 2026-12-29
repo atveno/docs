@@ -1,0 +1,52 @@
+---
+title: "eth_getBlockByNumber"
+description: "依區塊號或標籤查詢區塊。"
+---
+
+依區塊號或標籤查詢規範鏈上的區塊。
+
+## 參數
+
+<Params>
+  <Param name="block" type="QUANTITY | TAG" required>區塊號（十六進位），或 `latest`、`earliest`、`pending`。`safe` 與 `finalized` 會被拒絕（`-39001`），見[區塊選擇器](/zh/reference#區塊選擇器)。</Param>
+  <Param name="fullTransactions" type="Boolean" required>`true` 回傳完整的交易物件，`false` 只回傳交易哈希。</Param>
+</Params>
+
+## 回傳
+
+<Params>
+  <Param name="result" type="Object | null">區塊物件；找不到區塊時為 `null`。範例節錄常用欄位。</Param>
+</Params>
+
+## 範例
+
+```bash tab="請求"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_getBlockByNumber", "params": ["latest", false]}'
+```
+
+```json tab="回應"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "number": "0x<區塊高度>",
+    "hash": "0x<區塊哈希>",
+    "parentHash": "0x<父區塊哈希>",
+    "miner": "0x<受益人位址>",
+    "difficulty": "0x<難度>",
+    "baseFeePerGas": "0x<基礎費>",
+    "gasUsed": "0x<已用 Gas>",
+    "timestamp": "0x<時間戳>",
+    "transactions": ["0x<交易哈希>"],
+    "uncles": []
+  }
+}
+```
+
+## 注意事項
+
+- `difficulty` 是該區塊的難度；`uncles` 列出被收錄叔塊的哈希；`baseFeePerGas` 為 EIP-1559 基礎費。
+- 區塊沒有 `withdrawalsRoot`、blob Gas 欄位與 `parentBeaconBlockRoot`。
+- 歷史查詢取決於節點保留的資料；超出保留範圍會回傳 `4444`，而不是空結果。

@@ -1,0 +1,64 @@
+---
+title: "技術設計"
+description: "Atveno 自己定義的部分：PoDW 共識、TensynHash、按高度升級、鏈身分、Light 驗證與證據協議，以及執行層為什麼選擇相容 EVM。"
+---
+
+Atveno 的共識（PoDW）、工作演算法（TensynHash）、升級方式、鏈身分與 Light 驗證都由 Atveno 自己定義；執行層則選擇相容 EVM，讓現有的合約、錢包與開發工具針對 Atveno 設定後即可使用。本頁逐項整理這些設計，細節見對應的章節。
+
+<Diagram>
+  <DiagramGrid cols={3}>
+    <DiagramNode sub="A-hash → T-bridge → V-hash" accent>PoDW 工作（TensynHash）</DiagramNode>
+    <DiagramNode sub="政策哈希" accent>鏈身分與鏈規範</DiagramNode>
+    <DiagramNode sub="atveno-lightd" accent>Light 驗證與證據協議</DiagramNode>
+  </DiagramGrid>
+  <DiagramArrow />
+  <DiagramNode sub="atvenod">全節點獨立驗證每個區塊</DiagramNode>
+  <DiagramArrow />
+  <DiagramNode sub="標準 JSON-RPC">相容 EVM 的執行層</DiagramNode>
+</Diagram>
+
+## PoDW 與 TensynHash
+
+PoDW（Proof of Dyadic Work）是 Atveno 的工作量證明共識。[TensynHash](/zh/learn/tensynhash) 是它的工作演算法，由三個階段組成：
+
+| 階段 | 做什麼 |
+| --- | --- |
+| A-hash | 以 BLAKE3 處理區塊頭導出的輸入，先用固定的 A 門檻篩選候選 |
+| T-bridge | 以整數運算完成卷積、QM5 五量子位元線路回饋，以及借用線性注意力模型 KDA（Kimi Linear）的門控記憶更新與檢索 |
+| V-hash | 產生最終摘要，與難度目標比較 |
+
+T-bridge 只用整數運算，不含浮點。QM5 是在經典硬體上模擬的五量子位元線路，「量子友好」指的就是它。
+
+各階段的運算參數都由哈希確定性導出，任何節點都能重新計算並驗證。規劃中的應用層 AI 服務見[願景與路線圖](/zh/intro/vision)。
+
+- **兩層目標**：A 門檻固定，只用來篩選進入 T-bridge 的候選；難度目標才隨網路難度調整。這兩層就是 PoDW 名稱中的「Dyadic」，見[兩層目標](/zh/learn/tensynhash/targets)。
+- **封印綁定區塊頭**：兩個 nonce 寫在區塊頭固定位置，其餘填充位元組必須為零；輸入由整個區塊頭計算，不重新做工就無法改變區塊，見[區塊頭綁定](/zh/learn/tensynhash/header-binding)。
+- **完整驗證**：節點在本地重新計算每個哈希與中間值，不採信提交方給的任何中間結果；礦工送出每個解之前，也會先用參考實作驗證，見[節點驗證](/zh/learn/tensynhash/verification)。
+
+## 按高度升級，不必重置鏈
+
+TensynHash 的參數以**時期（era）**劃分：創世時承諾第 0 個時期，之後每次升級都從鏈規範約定的高度開始新時期。高度以下的區塊永遠沿用舊規則，Chain ID 與創世哈希保持不變，不需要重置鏈。見[按高度升級](/zh/learn/tensynhash/upgrades)。
+
+## 鏈身分由鏈規範承諾
+
+一條 Atveno 鏈的身分由 Chain ID、創世哈希與**政策哈希**共同確定。政策哈希由 Chain ID、經濟參數等鏈政策計算而來，與創世哈希分開公佈與核對。
+
+鏈定義參數（EVM 規則、TensynHash 的啟用高度與參數、最低難度、獎勵）寫在鏈規範中；節點的執行參數只決定節點怎麼跑，任何營運者都無法透過自己的設定改寫有效性規則。
+
+## Light 驗證：不必信任單一節點
+
+[`atveno-lightd`](/zh/learn/light) 不同步完整的鏈，也不信任任何單一 RPC：
+
+- 啟動前核對每個證明提供方宣告的 Chain ID、創世哈希與政策哈希。
+- 自行驗證完整區塊頭鏈的工作量證明與累計難度，自己決定規範鏈頭。
+- 每次查詢都要求至少兩個獨立提供方的回應一致，且證明在本地驗證通過。
+
+證明提供方是提供區塊頭與證明的全節點。
+
+## 交易在本地簽名
+
+交易一律在錢包或你控制的簽名器中本地簽名後再提交；公開 RPC 不保管私鑰，也不代為簽名。
+
+## 執行層為什麼相容 EVM
+
+智能合約的執行層相容 EVM 與標準 JSON-RPC，這是為了讓既有的 Solidity 合約、錢包與開發框架可以沿用。要針對 Atveno 調整的地方見 [EVM 相容性](/zh/build/differences)。

@@ -1,0 +1,16 @@
+---
+title: "Connection Health"
+description: "What the miner does on its own when an endpoint fails, has no work, refuses the login, or a share fails verification."
+---
+
+`atveno-miner` handles these cases by itself; there are no options to tune them.
+
+| Situation | What the miner does |
+| --- | --- |
+| The mining endpoint cannot be reached | Keeps retrying, with a backoff growing from 0.5 s to 15 s; moves to the next `--pool-url` if there is one |
+| On a backup endpoint, and the first endpoint recovers | Returns to the first endpoint |
+| Nothing arrives from the endpoint for 90 seconds | Gives up the connection, then reconnects or moves to the next endpoint |
+| The endpoint has no work to hand out | Tries the next endpoint (`no job from …; trying the next entry`) |
+| The endpoint refuses the login | Tries again every 60 seconds; the cause has to be fixed by hand, see [Troubleshooting](/en/nodes/connection/troubleshooting) |
+| The CPU rejects a share a card found | Stops the miner; usually the card, driver or overclock is at fault |
+| A card's search stops responding | Stops the miner (`its search reported nothing for … ms`) |

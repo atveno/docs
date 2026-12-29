@@ -1,0 +1,27 @@
+---
+title: "Troubleshooting"
+description: "Common errors when starting the miner or connecting to an endpoint, and what to do about them."
+---
+
+| Symptom | Cause and fix |
+| --- | --- |
+| `syntax error near unexpected token`, or `…: No such file or directory` | A placeholder such as `<endpoint-url>` was left in the command. Replace every placeholder; see [Fill in your values](/en/nodes/atveno-miner#fill-in-your-values) |
+| `Permission denied` | The file is not executable. Run `chmod +x` on it; see [Download](/en/nodes/atveno-miner#download) |
+| `cannot execute binary file` or `exec format error` | The wrong file for this machine: `atveno-miner` is for Linux x86-64, `atveno-miner-macos-arm64` for a Mac with Apple silicon. Check `uname -m` |
+| `bad CPU type in executable` | The Mac has an Intel processor, which is not supported |
+| macOS cannot verify the file or its developer | The file was downloaded with a browser. Delete it and [download it with `curl`](/en/nodes/atveno-miner#download) |
+| `version 'GLIBC_2.34' not found` | The system's glibc is older than 2.34 (for example, Ubuntu before 22.04); use a newer Linux distribution |
+| `cuda gpu backend requires NVIDIA driver library libcuda.so.1` | The NVIDIA driver is missing, or the machine was not rebooted after installing it. Install the driver, reboot and check `nvidia-smi` |
+| `the NVIDIA driver supports CUDA …` with `update the NVIDIA driver` | The driver is too old for this miner. Install a newer driver and reboot |
+| The GPU self-test fails, or the miner stops because the CPU rejected a GPU share | The card, driver or overclock is faulty. Remove any overclock, update the driver and try again |
+| The miner stops with `its search reported nothing for … ms` | A card stopped responding to the driver. Check the card's riser, power supply and overclock, then start the miner again; leave out a card that keeps hanging with `--gpu-devices` |
+| `the login needs a worker` | `--pool-login` has no worker name. Write it as `<wallet>.<worker>` |
+| `wallet checksum mismatch` | The address probably has a typo. Copy it again from your wallet and check it; don't change its letter case by hand |
+| `the pool refused the login` | The endpoint does not accept this wallet, worker, IP address or miner version; its reason follows the message. Waiting does not help: fix the cause, download the latest release, or ask the endpoint operator. The miner tries again every 60 seconds |
+| `pool entry is not usable` with `connecting failed` | The endpoint cannot be reached. Check the address and port in `--pool-url`, and that your firewall allows outgoing connections to it; the miner keeps retrying by itself |
+| `pool network is poor` | The connection to the endpoint is slow (500 ms or more), loses data (2% or more), or was just lost. Check your network, use a cable instead of Wi-Fi, or choose an endpoint closer to you. Mining goes on meanwhile |
+| `no job from …; trying the next entry` | The endpoint has no work to hand out; nothing to fix on your side. With a backup endpoint, the miner mines there meanwhile |
+| Many `nonce_v_constraint` or `a_hash_above_target` rejections | The miner and the endpoint expect different miner versions. Download the latest release |
+| Many `low_difficulty`, `duplicate`, `extranonce_mismatch` or `malformed` rejections | The miner and the endpoint disagree on the protocol. Stop the miner and [report it](/en/participate/bug-reports) with the output of `--version` |
+
+On Windows, see also [Mining on Windows](/en/nodes/atveno-miner/windows#troubleshooting-on-windows).

@@ -1,0 +1,37 @@
+---
+title: "算力與輸出"
+description: "如何讀懂礦工的輸出：啟動摘要、事件訊息與每張卡的統計表。"
+---
+
+啟動時，礦工會印出一段摘要：版本、挖礦入口、錢包與礦機名稱、每張卡一行並以 `self-test OK` 結尾（用 CPU 挖礦時改為顯示 CPU 執行緒數），以及時間戳記使用的時區。任何一張卡沒通過自我檢查，礦工就不會啟動。
+
+之後每一行都以本地時間和一個標籤開頭，例如 `[pool]`、`[share]` 或 `[gpu0]`：
+
+| 訊息 | 意思 |
+| --- | --- |
+| `[pool]  connected to …` | 已登入挖礦入口 |
+| `[pool]  new job  …  share diff …` | 收到入口的新工作，含工作編號與份額難度。份額難度改變時顯示，否則最多每 30 秒一次 |
+| `warning: …` 或 `error: …` | 需要注意，見[排錯](/zh/nodes/connection/troubleshooting) |
+
+礦工每 60 秒印出一張統計表，例如：
+
+```text
+2026-12-02 12:01:00 ── uptime 0:01:00 ─ job 1a2 ─ share diff 316.5M ──
+ GPU  Hashrate     Temp  Fan  Power  Eff.        A / R / I
+ 0    828.4 MH/s   64C   40%  249W   3.33 MH/W   150 / 4 / 0
+ 1    823.9 MH/s   64C   40%  249W   3.31 MH/W   168 / 4 / 0
+ 2    812.7 MH/s   64C   40%  249W   3.26 MH/W   130 / 1 / 0
+ ALL  2.5 GH/s                747W   3.30 MH/W   448 / 9 / 0   (9 stale: a new job arrived first; normal)
+ Pool mining.example.com:3333  network good  rtt 38 ms  loss 0.0%  drops 0
+ GPU 0, 1, 2 held at their power limit (250 W)
+```
+
+| 欄位 | 意思 |
+| --- | --- |
+| `Hashrate` | 每張卡自上一張統計表以來的算力 |
+| `Temp`、`Fan`、`Power`、`Eff.` | 溫度、風扇轉速、功耗，以及每瓦算力 |
+| `A / R / I` | 啟動以來被接受、被拒絕與無效的份額數。少量 `stale` 拒絕是正常的：份額送出前入口已經派發新工作 |
+| `Pool` 行 | 到挖礦入口的網路品質：`good`（良好）、`fair`（普通）或 `poor`（不佳）。`rtt` 是延遲，`loss` 是需要重送的資料比例，`drops` 是啟動以來的斷線次數；`-` 表示沒有量到。經過代理或加速器時，只反映到代理或加速器的那一段 |
+| `Pool` 之後的各行 | 挖礦時卡停在功耗上限是正常的；因過熱降速或超過溫度上限的卡需要改善散熱 |
+
+剛啟動時可能出現 `warning: dropping the oldest queued shares`：在入口調高你的份額難度之前，顯示卡找到的份額比入口接受的多。這會自行消失。算力與份額請以挖礦入口的統計為準。

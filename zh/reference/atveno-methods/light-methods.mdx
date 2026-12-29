@@ -1,0 +1,16 @@
+---
+title: "Light 讀取方法"
+description: "atveno-lightd 提供的經本地驗證的讀取方法。"
+---
+
+`atveno-lightd` 在本地驗證受支援的區塊頭與證明，並提供以下讀取方法：
+
+| 方法 | 回傳 |
+| --- | --- |
+| `atveno_getHeader` | 經本地驗證的區塊頭 |
+| `atveno_getAccountProof` | 經本地驗證的帳戶狀態 |
+| `atveno_getStorageProof` | 經本地驗證的儲存值 |
+| `atveno_getTransactionProof` | 經本地驗證的交易包含關係 |
+| `atveno_getReceiptProof` | 經本地驗證的回執包含關係 |
+
+各方法回傳的是驗證後的結果，而非原始的證明節點。交易與回執查詢需要明確的區塊與索引，不同於全節點只憑交易哈希的查詢。`atveno-lightd` 只提供這些讀取，不執行 `eth_call` 或追蹤請求，也不挖礦。各方法的完整參數待公佈，見 [Light 驗證端](/zh/nodes/light-daemon)。

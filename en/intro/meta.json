@@ -1,0 +1,15 @@
+{
+  "title": "Introduction",
+  "description": "What Atveno is, its vision and network information",
+  "root": true,
+  "pages": [
+    "---About Atveno---",
+    "index",
+    "design",
+    "vision",
+    "---Network---",
+    "network",
+    "---Support---",
+    "faq"
+  ]
+}

@@ -1,0 +1,39 @@
+---
+title: "Confirmations & Reorgs"
+description: "The stages a transaction goes through on Atveno, from submission and inclusion to enough confirmations, and how applications should handle reorgs."
+---
+
+Atveno chooses its canonical chain by accumulated difficulty and has no deterministic finality: confirmation is probabilistic. An included transaction can still change through a reorg until later blocks pile up on top of it, so applications need to decide for themselves how many confirmations to wait for.
+
+## The stages of a transaction
+
+| What you see | What it means | Next step |
+| --- | --- | --- |
+| You have a transaction hash | You have a trackable identifier; it does not mean success | Keep querying for inclusion |
+| Receipt `status` is `0x1` | Executed successfully in that block | Wait for further blocks per your confirmation policy |
+| Receipt `status` is `0x0` | Included but failed; gas may still have been charged | Check the cause; do not treat it as business success |
+| Receipt is `null` | The node you queried has no receipt | The transaction may still be waiting, or the broadcast failed; do not conclude it failed |
+| The original block leaves the canonical chain | Results on the original branch no longer reflect current state | Roll back derived records and recheck against the new branch |
+
+An RPC timeout does not mean the transaction was not broadcast. Before resending, look up its actual status with the transaction hash you saved, so a single failed request does not turn into a second business operation.
+
+## Confirmations
+
+Each canonical block added after the one containing your transaction is one more confirmation. More confirmations mean more hashpower is needed to overturn the transaction through a reorg, but it never becomes absolutely irreversible.
+
+Recommended confirmations will be announced separately on [Network Information](/en/intro/network).
+
+Different businesses can set different waiting conditions by risk: small, reversible operations can wait for fewer confirmations; deposits, bridging or irreversible delivery should wait for more.
+
+## The `safe` and `finalized` tags
+
+Atveno's RPC rejects the `safe` and `finalized` block tags, because PoDW does not provide the protocol-level deterministic finality these tags assume. Use `latest` or an explicit block number, and judge confirmations separately.
+
+## How applications should handle reorgs
+
+- **Record the block context**: keep the `blockHash`, `blockNumber` and `logIndex` of every transaction and event. A block number is only a height; the same height can map to different blocks before and after a reorg.
+- **Pin your query point**: when you need data from the same moment, pick a specific block first rather than querying `latest` several times.
+- **Handle rollbacks**: when you receive an event marked `removed`, or find that the original block has left the canonical chain, roll back the records derived from that block and backfill from the current canonical chain.
+- **Do not rely only on live notifications**: disconnects and service limits can drop notifications, so periodically check the chain's continuity against the block hashes you saved.
+
+For event monitoring in practice, see [Events & Reorg Handling](/en/build/events).

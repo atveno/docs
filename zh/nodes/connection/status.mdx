@@ -1,0 +1,22 @@
+---
+title: "狀態、指標與日誌"
+description: "/status 端點、Prometheus 指標與日誌格式。"
+---
+
+## 狀態與指標
+
+設定 `--status-bind`（請只綁定到本機或私有網路位址）後：
+
+- `GET /status` 回傳 JSON，`mode` 為 `pool`，`pool` 區段包含登入資訊、工作、份額統計（接受、拒絕與原因、未確認、丟棄、距上次接受份額的時間）與入口拒絕登入的原因；另有 `devices`、`hashrate`、健康檢查等區段。
+- `GET /metrics` 提供 Prometheus 指標，連線與份額相關的有：
+
+| 指標 | 說明 |
+| --- | --- |
+| `atveno_miner_pool_shares_total{outcome, reason}` | 依結果與原因統計的份額數 |
+| `atveno_miner_pool_login_refused` | 入口拒絕登入、且尚無入口接受登入時為 1 |
+| `atveno_miner_pool_share_difficulty` | 目前的份額難度 |
+| `atveno_miner_pool_invalid_jobs_total` | 不符合協議而被拒的工作數 |
+
+## 日誌
+
+預設的 `terminal` 格式見[算力與輸出](/zh/nodes/atveno-miner/hashrate)。需要收集日誌時，使用 `--log-format json` 或 `--log-format compact`：它們會完整印出每個事件的細節，時間戳記使用 UTC。

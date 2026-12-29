@@ -1,0 +1,36 @@
+---
+title: "The Three Stages"
+description: "What A-hash, KDA T-bridge and V-hash each compute and output."
+---
+
+| Stage | Operation | Output |
+| --- | --- | --- |
+| Header conversion | BLAKE3 over the block header under the `ATVHASH` domain tag, bound to the block timestamp | P, 40 bytes |
+| Job preparation | Derive the initial state S0 from the head, apply a fixed 3×3 convolution, then LeakyReLU (negative slope 1/8) | Read-only C (INT32 Q8) |
+| A-hash | BLAKE3 hash over P and `nonce_a` | H_a, 32 bytes |
+| KDA T-bridge | QM5 circuit feedback, channel retention, delta correction with HardTanh clipping, directed write and query, then output binding with BLAKE3 | vhead (40 bytes) and N_v (2 bytes) |
+| V-hash | Final hash over the T-bridge output and `nonce_v` | H_v, 32 bytes |
+
+<Diagram>
+  <DiagramNode>Block header</DiagramNode>
+  <DiagramArrow />
+  <DiagramNode>Header input P</DiagramNode>
+  <DiagramArrow />
+  <DiagramNode sub="nonce_a">A-hash</DiagramNode>
+  <DiagramArrow />
+  <DiagramNode decision aside="no: back to A-hash">a_pass?</DiagramNode>
+  <DiagramArrow label="yes" />
+  <DiagramNode>KDA T-bridge</DiagramNode>
+  <DiagramArrow />
+  <DiagramNode sub="nonce_v">V-hash</DiagramNode>
+  <DiagramArrow />
+  <DiagramNode decision>v_pass?</DiagramNode>
+  <DiagramArrow label="yes" />
+  <DiagramNode accent>Valid work proof</DiagramNode>
+</Diagram>
+
+T-bridge borrows the channel retention, prediction error and key-directed rank-one update of the KDA linear-attention model (Kimi Linear). Its parameters, however, are derived from hashes rather than trained, and there are no training projections, Swish, RMSNorm or recurrent sequences across candidates. Each candidate reads the job's initial state independently; no state passes between candidates.
+
+QM5, inside T-bridge, initializes the 32 amplitudes of a fixed five-qubit circuit from the candidate's key and applies eight gates (H, CNOT, CZ and Toffoli) in a set order, simulated exactly with integer arithmetic on classical hardware. Four hash-derived draws pick four row indices (meas): those rows get a retention factor of 255/256 in the memory update, and meas also enters the output binding. No quantum device or external randomness is involved, so every node gets the same result. "Quantum-friendly" refers to this design; it does not mean quantum acceleration or post-quantum cryptography.
+
+T-bridge runs only for candidates that pass the A gate.

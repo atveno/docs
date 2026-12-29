@@ -1,0 +1,39 @@
+---
+title: "eth_getBalance"
+description: "Returns an account's native balance at a given block."
+---
+
+Returns the account's native token balance in wei, in the state at the given block.
+
+## Parameters
+
+<Params>
+  <Param name="address" type="DATA, 20 bytes" required>The account to query.</Param>
+  <Param name="block" type="QUANTITY | TAG" required>A block number (hex), or `latest`, `earliest` or `pending`. `safe` and `finalized` are rejected (`-39001`); see [Block selectors](/en/reference#block-selectors).</Param>
+</Params>
+
+## Returns
+
+<Params>
+  <Param name="result" type="QUANTITY">The balance in wei.</Param>
+</Params>
+
+## Example
+
+```bash tab="Request"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": ["0x<address>", "latest"]}'
+```
+
+```json tab="Response"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": "0x<balance in wei>"
+}
+```
+
+## Notes
+
+- Historical queries depend on the data the node retains; beyond that range the node returns `4444` rather than an empty result.

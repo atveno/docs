@@ -1,0 +1,249 @@
+---
+title: "Quickstart"
+description: "Prepare a wallet, connect to the Atveno Testnet, get test tokens, send your first transaction, and deploy and call a simple smart contract."
+---
+
+## 1. Getting started with Atveno
+
+This chapter starts with preparing a wallet, then walks you through connecting to the Atveno Testnet, getting test tokens, sending your first transaction, and deploying and calling a simple smart contract.
+
+Atveno provides an EVM-compatible execution environment and the standard JSON-RPC interface; see [EVM Compatibility](/en/build/differences) for what to watch for. This chapter uses a browser wallet and Remix IDE against the Testnet's public RPC, so you do not need to deploy a node first.
+
+By the end of this chapter you will be able to:
+
+- Add the Atveno Testnet to your wallet and switch to it.
+- Check your account balance and pay transaction fees with the Testnet's native token.
+- Send a transfer and verify its execution result.
+- Compile and deploy a smart contract, then perform one read and one write.
+
+<Callout title="Network parameters">
+  The public Testnet's network name is `Atveno Testnet`, its Chain ID is `20261117`, its RPC URL is `https://rpc-testnet.atveno.ai` and its native token symbol is `ATV`. Claim test ATV from the [faucet](https://faucet.atveno.ai) and look up on-chain data in the [block explorer](https://scan.atveno.ai); recommended confirmations will be announced separately on [Network Information](/en/intro/network).
+</Callout>
+
+## 2. Before you start
+
+### Tools and accounts
+
+| Item | Purpose and requirements |
+| --- | --- |
+| Desktop browser | Can run your chosen wallet extension and open Remix IDE |
+| EVM browser wallet | Supports custom networks, local signing, and legacy or EIP-1559 transactions |
+| Test account | A regular EVM account you control, used to receive test tokens, send transfers and deploy contracts |
+| Testnet parameters | The officially published network name, Chain ID, HTTPS RPC address and native token symbol |
+| Remix IDE | Write, compile and deploy this chapter's example contract in the browser |
+
+Wallet steps in this chapter use the MetaMask browser extension. You can install it from your browser's extension store via the [official MetaMask download page](https://metamask.com/download).
+
+Create a test account for this chapter and keep its recovery credentials safe. The wallet signs locally; the RPC, the faucet and Remix never need your private key or recovery phrase.
+
+This chapter uses [Remix IDE](https://remix.ethereum.org/) for contract work, so you do not need to install Node.js, Hardhat or Foundry. The command-line check in section 3 is optional and needs `curl` on your machine.
+
+### Three identifiers you will use
+
+- **Account address**: identifies the receiving account or the account performing an action. It starts with `0x` followed by 40 hexadecimal characters.
+- **Transaction hash**: used to look up a transaction. After submitting a transaction, save the full hash shown by your wallet.
+- **Contract address**: generated when a contract is deployed successfully, and used to read from and call that contract afterward.
+
+Give an account address to receive funds, use a transaction hash to look up a transaction, and use a contract address to call a deployed contract.
+
+## 3. Connect to the Atveno Testnet
+
+### Get the network configuration
+
+Before adding the network, gather these values; they are also on [Network Information](/en/intro/network).
+
+| Setting | Value | Purpose |
+| --- | --- | --- |
+| Network name | `Atveno Testnet` | Identifies the network in your wallet |
+| Chain ID (decimal) | `20261117` | Wallet configuration and the chain identifier used when signing transactions |
+| HTTPS RPC URL | `https://rpc-testnet.atveno.ai` | Query on-chain data and submit signed transactions |
+| Native token symbol | `ATV` | Shown in the wallet for balances and fees |
+| Block explorer URL (optional) | `https://scan.atveno.ai` | Look up accounts, blocks, transactions and contracts |
+
+All of these values must belong to the same network. The example Chain ID, ports and addresses of local development environments apply only to those environments; use the officially published Testnet configuration.
+
+### Optional: check the RPC's chain identifier
+
+Run this read-only request to confirm the RPC belongs to the Atveno Testnet:
+
+```bash
+export ATVENO_RPC_URL=https://rpc-testnet.atveno.ai
+curl --silent --show-error --fail \
+  --connect-timeout 10 --max-time 20 \
+  --request POST "$ATVENO_RPC_URL" \
+  --header 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}'
+```
+
+In a normal response, `result` is the Chain ID in hex: `"0x13528fd"` (20261117 in decimal).
+
+This request needs no wallet connection or signature. If it fails, check the URL and your network connection; if the Chain ID does not match, recheck the endpoint and network configuration before continuing.
+
+## 4. Configure your wallet and network
+
+### Add a custom network
+
+The steps below use the MetaMask browser extension. Wording may vary slightly between versions; see the [official MetaMask guide to adding a custom network](https://support.metamask.com/configure/networks/how-to-add-a-custom-network-rpc) for the manual flow.
+
+1. Open and unlock your wallet, then go to network management.
+2. Choose to add a custom network.
+3. Using the configuration confirmed in section 3, enter the network name, HTTPS RPC URL, decimal Chain ID and native token symbol.
+4. The block explorer URL is optional; you can enter `https://scan.atveno.ai`.
+5. Save, and switch to the Atveno Testnet you just added.
+6. Make sure the selected account is the test account prepared in section 2.
+
+### Check the result
+
+After saving, check that:
+
+- The wallet's current network, Chain ID and RPC address match the officially published Testnet configuration.
+- The wallet shows your test account address and can load its balance.
+
+A zero balance is normal for a new account that has not received test tokens yet. If the wallet keeps showing a connection error or fails to load the balance, check RPC connectivity before moving on to claiming tokens.
+
+Adding a custom network does not cost any on-chain fees.
+
+## 5. Get test tokens
+
+The Testnet's native token, ATV, pays the gas for this chapter's transfer, contract deployment and contract write. Claim it from the [Atveno Testnet Faucet](https://faucet.atveno.ai), and keep enough balance for the remaining steps.
+
+### Claim and confirm arrival
+
+To claim:
+
+1. Switch your wallet to the Atveno Testnet and copy your test account's full receiving address.
+2. Open the [Atveno Testnet Faucet](https://faucet.atveno.ai) and paste that address. With a browser wallet installed, you can also click "Use my wallet" to fill it in.
+3. Complete the human verification, then click the claim button.
+4. The page shows the payout transaction hash, then marks it confirmed once the transaction is in a block.
+5. Refresh your wallet balance to check that the test ATV arrived.
+
+Each address can claim once per cooldown period; if you retry too early, the page shows how long to wait.
+
+Later steps need test ATV; other tokens cannot pay for gas.
+
+## 6. Your first transaction
+
+This section sends a transfer of the Testnet's native token. Prepare a second receiving account you control, or another address confirmed to be able to receive this Testnet's native token.
+
+### Send a transfer
+
+1. In your wallet, select the account that received test tokens and confirm the current network is the Atveno Testnet.
+2. Choose Send and select this Testnet's native token.
+3. Enter the recipient address and check it in full.
+4. Enter a small amount, leaving enough balance for fees and the later contract steps.
+5. Review the fee estimate the wallet gives for the current network, and check the network, recipient, amount and total fee.
+6. Confirm to let the wallet sign and broadcast the transaction, and save the transaction hash.
+7. Check the execution status in your wallet's activity.
+
+For wallet details, see the [official MetaMask sending guide](https://support.metamask.com/manage-crypto/move-crypto/send/how-to-send-tokens-from-your-metamask-wallet). Fees change with chain conditions, so rely on the live estimates from your wallet and the RPC.
+
+### Verify the result
+
+The transaction hash lets you track what you submitted. To complete the transfer you still need to confirm that the transaction was included in a block and executed successfully, and check the recipient's balance change. Search for the hash in the [block explorer](https://scan.atveno.ai) to see all of this.
+
+You can also send this JSON-RPC request to the same Testnet RPC, replacing the placeholder with your actual transaction hash:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "eth_getTransactionReceipt",
+  "params": ["[Replace with the actual transaction hash]"]
+}
+```
+
+| Result | Meaning and next step |
+| --- | --- |
+| Receipt `status` is `0x1` | In the chain state this RPC currently reports, the transaction was included and executed successfully; go on to check the recipient address and amount |
+| Receipt `status` is `0x0` | The transaction was included but failed; a failed transaction may still consume gas, so check the cause |
+| `result` is `null` | This RPC has not returned a receipt yet; check the wallet status, the network you are querying and node sync. The transaction may still be waiting to be included |
+
+Atveno uses PoDW consensus, where confirmation is probabilistic, so an included transaction still needs confirmations from later blocks; see [Confirmations & Reorgs](/en/learn/finality).
+
+### Common issues
+
+| Symptom | Check first |
+| --- | --- |
+| Insufficient balance | Whether the balance covers the amount plus fees, and whether you hold this network's native token |
+| Transaction pending for a long time | The network's block production, RPC connectivity, pending transactions in your wallet and fee settings |
+| Transaction not found | Whether the wallet and the lookup tool use the same Testnet, whether the hash is complete, and whether the broadcast succeeded |
+
+## 7. Deploy your first smart contract
+
+This section uses Remix to deploy `HelloAtveno`. The contract stores one integer: you read the initial value, then change it with a transaction.
+
+Before you start, make sure your test account holds enough native token to pay for the deployment and one write transaction.
+
+### Create the contract file
+
+1. Open [Remix IDE](https://remix.ethereum.org/) in the browser where your wallet extension is installed.
+2. In the file explorer, create `contracts/HelloAtveno.sol`.
+3. Copy the following code into the file in full:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.38;
+
+contract HelloAtveno {
+    uint256 private storedNumber;
+
+    function setNumber(uint256 newNumber) external {
+        storedNumber = newNumber;
+    }
+
+    function getNumber() external view returns (uint256) {
+        return storedNumber;
+    }
+}
+```
+
+`getNumber()` reads the current value and `setNumber()` changes it. This demo contract lets any address call `setNumber()`; it is only for practicing deployment and interaction.
+
+### Configure and compile
+
+Open the Solidity compiler panel and use these settings:
+
+| Compiler setting | Value in this example |
+| --- | --- |
+| Solidity compiler | `0.8.38` stable, matching the version declared in the source |
+| EVM Version | `london`, selected explicitly in the advanced compiler settings |
+| Optimizer | On |
+| Optimization runs | `200` |
+| viaIR | Off |
+
+The compiler version and the EVM target control different things: how the source is compiled and which instruction set is targeted. Atveno contracts must select `london` explicitly; newer EVM targets can emit instructions the chain does not support, such as `PUSH0`. See the [Solidity compiler docs](https://docs.soliditylang.org/en/latest/using-the-compiler.html) and the [Remix compiler guide](https://remix-ide.readthedocs.io/en/latest/compile.html).
+
+Compile `HelloAtveno.sol`, fix any errors the compiler reports, and confirm in the compilation details that the actual `evmVersion` is `london`. Pinned compiler versions are listed in the [official Solidity compiler list](https://binaries.soliditylang.org/bin/list.json).
+
+### Connect your wallet and deploy
+
+1. Open the **Deploy & Run Transactions** panel in Remix.
+2. Set the environment to **Browser Extension**, choose your installed wallet, and authorize the connection to your test account.
+3. Confirm the wallet's current network is the Atveno Testnet and that the account address in Remix is your test account.
+4. Select the `HelloAtveno` contract. It has no constructor arguments; leave the **Value** sent with the deployment at `0`.
+5. Click **Deploy**, review the network and fee in the wallet pop-up, then confirm the deployment transaction.
+6. Save the deployment transaction hash, wait for it to be included, and check that the receipt `status` is `0x1`.
+7. Take the contract address from the successful receipt's `contractAddress`, or from the deployed instance in Remix, and save it.
+
+For browser wallet connection and deployment, see the [official Remix deployment guide](https://remix-ide.readthedocs.io/en/latest/run.html). Choose the environment connected to your real wallet; practice state in the Remix VM is kept separately from the Atveno Testnet.
+
+### Read and change contract state
+
+Expand `HelloAtveno` in Remix's list of deployed contracts:
+
+1. Call `getNumber()`. A newly deployed instance should return `0`.
+2. Enter `42` in the `setNumber()` input, call it, and confirm the transaction in your wallet.
+3. Wait until this write transaction is included and its receipt `status` is `0x1`, then call `getNumber()` again and check the new value.
+
+Calling this example's `view` method directly from Remix uses a read-only RPC call, with no transaction and no on-chain gas; changing the value requires sending a transaction and paying gas. See the [Remix contract interaction guide](https://remix-ide.readthedocs.io/en/latest/udapp.html). Because the example allows public writes, later `setNumber()` calls from other addresses will also change the value you read.
+
+When you are done, save the source, ABI, compiler version, compiler settings, contract address, and the deployment and write transaction hashes, so you can reload the contract or troubleshoot later.
+
+### Common deployment issues
+
+| Symptom | Check first |
+| --- | --- |
+| Deployment fails with an invalid instruction error after compiling | Make sure EVM Version is `london`, recompile, then deploy again |
+| Gas cannot be estimated, or insufficient balance | Check the Testnet native token balance, RPC availability and the wallet's error message before deciding whether to retry |
+| Deployed but the contract cannot be found | Check the network you are querying, the deployment receipt status and the contract address; if needed, query the code with `eth_getCode` and `latest` |
+| Contract reads fail with an unsupported block tag | Use `latest` or an explicit block number; see [RPC Behavior](/en/build/differences/rpc) |

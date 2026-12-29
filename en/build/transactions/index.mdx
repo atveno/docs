@@ -1,0 +1,21 @@
+---
+title: "Transaction Types"
+description: "The transaction types Atveno accepts and rejects, and its signature and size limits."
+---
+
+## Supported transaction types
+
+| Type | Name | Status |
+| --- | --- | --- |
+| `0x0` | Legacy (must carry an EIP-155 Chain ID) | Supported |
+| `0x1` | EIP-2930 access list transaction | Supported |
+| `0x2` | EIP-1559 dynamic fee transaction | Supported, recommended |
+| `0x3` | EIP-4844 blob transaction | Not supported |
+| `0x4` | EIP-7702 account delegation transaction | Not supported |
+
+The following are also always rejected:
+
+- Legacy transactions without a Chain ID (pre-EIP-155 format), and transactions whose Chain ID is not this chain's;
+- High-S signatures (the signature's `s` value must be below half the curve order).
+
+Both the transaction pool and block execution enforce these rules; a block that includes a rejected transaction is invalid. The transaction pool also rejects transactions larger than 128 KiB when encoded.

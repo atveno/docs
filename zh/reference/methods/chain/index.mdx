@@ -1,0 +1,16 @@
+---
+title: "鏈與節點"
+description: "Chain ID、同步狀態與客戶端版本等方法。"
+---
+
+| 方法 | 說明 |
+| --- | --- |
+| [`eth_chainId`](/zh/reference/methods/chain/eth-chainid) | 十六進位 Chain ID |
+| `net_version` | 十進位網路 ID 字串 |
+| [`eth_blockNumber`](/zh/reference/methods/chain/eth-blocknumber) | 目前鏈頭高度 |
+| `eth_syncing` | 同步狀態 |
+| `web3_clientVersion` | 客戶端版本 |
+| `net_listening` | P2P 監聽狀態 |
+| `web3_sha3` | Keccak-256 哈希 |
+
+公開 RPC 不提供 `net_peerCount`、`rpc_modules`、`eth_protocolVersion` 與 [`atveno_nodeStatus`](/zh/reference/atveno-methods/node-status)，呼叫時回傳 `-32601`。需要這些資訊時，請查詢自己執行的節點。

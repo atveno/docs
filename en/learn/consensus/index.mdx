@@ -1,0 +1,14 @@
+---
+title: "Consensus: PoDW & Fork Choice"
+description: "How Atveno produces and verifies blocks under PoDW and chooses the canonical chain."
+---
+
+Atveno reaches consensus with PoDW (Proof of Dyadic Work), a proof-of-work mechanism. Miners search for a solution that meets the difficulty target for a candidate block, full nodes verify it independently, and the valid branch with the highest accumulated difficulty becomes the canonical chain.
+
+**Dyadic** means two levels of work: a fixed A-hash gate and a V-hash target that follows difficulty; see [Two Targets](/en/learn/tensynhash/targets). A candidate passes or fails; nothing is scored. Valid work alone does not make a valid block; see [Block Validation](/en/learn/consensus/block-validation).
+
+## The work algorithm: TensynHash
+
+PoDW's work algorithm is TensynHash. The chain specification sets the TensynHash activation height and parameters, and parameters can be upgraded at committed heights afterward; see [The TensynHash Algorithm](/en/learn/tensynhash).
+
+Every header and every ommer selects its verification rule by **its own height**; the seal bytes can never select the rule. The activation height, parameters and upgrade schedule are part of the chain specification, not node settings, and a miner cannot change the consensus rules by choosing a software option. The public Testnet's values will be announced separately.

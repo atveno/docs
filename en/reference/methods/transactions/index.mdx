@@ -1,0 +1,13 @@
+---
+title: "Transactions"
+description: "Submit and look up transactions and receipts."
+---
+
+| Method | Description |
+| --- | --- |
+| [`eth_sendRawTransaction`](/en/reference/methods/transactions/eth-sendrawtransaction) | Submit a signed transaction; returns its hash |
+| `eth_getTransactionByHash` | Look up a transaction by hash |
+| `eth_getTransactionByBlockNumberAndIndex`, `eth_getTransactionByBlockHashAndIndex` | Look up a transaction by block and position |
+| `eth_getTransactionBySenderAndNonce` | Look up a transaction by sender and nonce |
+| `eth_getRawTransactionByHash`, `eth_getRawTransactionByBlockNumberAndIndex`, `eth_getRawTransactionByBlockHashAndIndex` | A transaction's raw encoding |
+| [`eth_getTransactionReceipt`](/en/reference/methods/transactions/eth-gettransactionreceipt) | Receipt of an included transaction |

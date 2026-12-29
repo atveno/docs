@@ -1,0 +1,29 @@
+---
+title: "用 AI 讀文件"
+description: "用頁面索引、全文與每頁的 Markdown，把 Atveno 文件交給 ChatGPT、Claude、Cursor 等 AI 助理或程式碼代理。"
+---
+
+本站為 AI 工具準備了純文字版本，不需要爬取網頁就能讀到完整內容。
+
+## 可用的檔案
+
+| 檔案 | 內容 | 適合 |
+| --- | --- | --- |
+| [`/llms.txt`](/llms.txt) | 英文版所有頁面的索引：標題、網址與一句說明 | 讓代理先找到相關頁面，再逐頁讀取 |
+| [`/llms-full.txt`](/llms-full.txt) | 英文版全部頁面的正文，合併成一個檔案 | 一次把整份文件放進對話或專案知識庫 |
+| `/<語言>/llms.mdx/<頁面路徑>/content.md` | 單一頁面的 Markdown，中英文都有 | 只需要某一頁時，例如 [`/zh/llms.mdx/build/content.md`](/zh/llms.mdx/build/content.md) |
+
+`llms.txt` 與 `llms-full.txt` 只收英文頁面；需要中文內容時，使用每頁的 Markdown。
+
+## 在頁面上操作
+
+每頁標題右側的「複製頁面」會把該頁的 Markdown 複製到剪貼簿，可直接貼進對話。旁邊的選單可以：
+
+- 以 Markdown 檢視本頁。
+- 在 Scira AI、ChatGPT、Claude 或 Cursor 中開啟，並請它讀取本頁後回答問題。
+
+## 使用建議
+
+- **網路參數**：公開測試網的 Chain ID 為 `20261117`，RPC 為 `https://rpc-testnet.atveno.ai`，其他參數見[網路資訊](/zh/intro/network)。請要求 AI 以該頁的值為準，不要自行填入數值。
+- **EVM 版本**：AI 工具多半預設最新的 EVM 版本，但 Atveno 的合約要以 `london` 為編譯目標。請一併提供 [EVM 相容性](/zh/build/differences)，避免它產生含 `PUSH0` 等 Atveno 不支援指令的程式碼。
+- **方法可用性**：支援的方法列在[開放的方法](/zh/reference/methods)；交易請在本地簽名後以 `eth_sendRawTransaction` 提交。

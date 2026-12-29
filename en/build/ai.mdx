@@ -1,0 +1,29 @@
+---
+title: "Use the docs with AI"
+description: "Give the Atveno docs to AI assistants and coding agents such as ChatGPT, Claude or Cursor: the page index, the full text and each page's Markdown."
+---
+
+The site publishes plain-text versions for AI tools, so they can read the full content without scraping web pages.
+
+## Available files
+
+| File | Contents | Use it to |
+| --- | --- | --- |
+| [`/llms.txt`](/llms.txt) | An index of every English page: title, URL and a one-line summary | Let an agent find the relevant pages first, then read them one by one |
+| [`/llms-full.txt`](/llms-full.txt) | The text of every English page in one file | Put the whole documentation into a chat or a project knowledge base at once |
+| `/<lang>/llms.mdx/<page path>/content.md` | One page as Markdown, in English or Chinese | Read a single page, e.g. [`/en/llms.mdx/build/content.md`](/en/llms.mdx/build/content.md) |
+
+`llms.txt` and `llms-full.txt` cover the English pages only; for Chinese content, use each page's Markdown.
+
+## On each page
+
+**Copy page**, next to every page title, copies the page's Markdown to the clipboard, ready to paste into a chat. The menu beside it lets you:
+
+- View the page as Markdown.
+- Open it in Scira AI, ChatGPT, Claude or Cursor with a prompt to read the page and answer questions about it.
+
+## Tips
+
+- **Network parameters**: the public Testnet's Chain ID is `20261117` and its RPC is `https://rpc-testnet.atveno.ai`; other parameters are on [Network Information](/en/intro/network). Ask the AI to take them from that page instead of filling in values itself.
+- **EVM version**: AI tools usually assume the latest EVM version, but Atveno contracts must be compiled for the `london` target. Include [EVM Compatibility](/en/build/differences) so they do not generate code that uses `PUSH0` or other instructions Atveno does not support.
+- **Method availability**: supported methods are listed in [Open Methods](/en/reference/methods); transactions are signed locally and submitted with `eth_sendRawTransaction`.

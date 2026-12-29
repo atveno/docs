@@ -1,0 +1,13 @@
+---
+title: "Atveno 自訂方法"
+description: "Atveno 在標準 JSON-RPC 之外另提供區塊實際獎勵、節點就緒狀態、節點證據協議與 Light 讀取等方法。"
+---
+
+Atveno 在標準 JSON-RPC 之外提供以下方法，可用的位置各不相同：
+
+| 方法 | 可用位置 | 用途 |
+| --- | --- | --- |
+| `eth_getBlockReward` | 公開 RPC | 讀取區塊實際發放的獎勵 |
+| `atveno_nodeStatus` | 自己執行的節點 | 節點存活與持久化就緒狀態 |
+| `atveno_getCapabilities`、`atveno_getHead`、`atveno_getEvidence` | 節點依設定啟用的證據介面 | 取得區塊頭與帳戶、交易、回執證據 |
+| `atveno_getAccountProof` 等 | `atveno-lightd` | 經本地驗證的讀取結果 |

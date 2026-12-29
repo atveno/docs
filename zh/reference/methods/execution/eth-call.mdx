@@ -1,0 +1,41 @@
+---
+title: "eth_call"
+description: "在指定狀態下模擬執行呼叫，不寫入鏈上。"
+---
+
+以指定區塊的狀態模擬執行一筆呼叫並回傳結果，常用於讀取合約的 view 函式。呼叫不會上鏈，也不需要簽名。
+
+## 參數
+
+<Params>
+  <Param name="transaction" type="Object" required>交易物件：`from`、`to`、`gas`、`gasPrice` 或 `maxFeePerGas`／`maxPriorityFeePerGas`、`value`、`data`（或 `input`），皆為選填，部署合約時省略 `to`。</Param>
+  <Param name="block" type="QUANTITY | TAG">選填，預設 `latest`。區塊號（十六進位），或 `latest`、`earliest`、`pending`。`safe` 與 `finalized` 會被拒絕（`-39001`），見[區塊選擇器](/zh/reference#區塊選擇器)。</Param>
+</Params>
+
+## 回傳
+
+<Params>
+  <Param name="result" type="DATA">執行的回傳資料；執行回滾時回傳錯誤。</Param>
+</Params>
+
+## 範例
+
+```bash tab="請求"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [{"to": "0x<合約位址>", "data": "0x<呼叫資料>"}, "latest"]}'
+```
+
+```json tab="回應"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": "0x<回傳資料>"
+}
+```
+
+## 注意事項
+
+- 模擬執行使用與區塊執行相同的環境，包括區塊頭的難度與基礎費。
+- 如果回傳 `NotActivated`，代表合約用到目前未啟用的操作碼，請依[編譯與部署合約](/zh/build/contracts)設定 EVM 編譯目標。
+- 公開 RPC 對 `gas` 參數設有上限，超過時回傳 `-32005`；上限將另行公佈於[網路資訊](/zh/intro/network)。

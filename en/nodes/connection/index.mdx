@@ -1,0 +1,23 @@
+---
+title: "Mining Connection"
+description: "How atveno-miner logs in to a mining endpoint, receives work and submits shares, plus health checks, the status endpoint, metrics, logs and troubleshooting."
+---
+
+`atveno-miner` connects to a mining endpoint at `stratum+tcp://host:port` to receive work and submit shares.
+
+The mining endpoint address will be announced on [Network Information](/en/intro/network).
+
+## Login
+
+`--pool-login` takes the form `<wallet>.<worker>`; both are required:
+
+- **Wallet**: `0x` plus 40 hex digits; a mixed-case address must match the EIP-55 checksum, so a typo is caught at startup.
+- **Worker**: up to 64 bytes of `A-Z a-z 0-9 . _ -`.
+
+Without `--pool-url`, or with a login that breaks the rules above, the miner exits with code 2.
+
+## Connection and failover
+
+- Repeat `--pool-url` to add backup endpoints. The miner tries them in order and uses the first one that accepts the login; on failure it moves to the next, with a backoff growing from 0.5 s to 15 s.
+- While on a backup endpoint, the miner returns to the first one when it recovers.
+- If an endpoint refuses the login (for example it does not accept the wallet, worker or IP address), the miner tries again every 60 seconds. Waiting alone does not fix it; the cause has to be resolved.

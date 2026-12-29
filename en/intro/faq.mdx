@@ -1,0 +1,80 @@
+---
+title: "FAQ"
+description: "Common questions about the network, development, mining and participation."
+---
+
+## Network
+
+### What kind of blockchain is Atveno?
+
+An independent public blockchain with its own consensus, PoDW (Proof of Dyadic Work), and its own economic model. PoDW is a proof-of-work mechanism, and its work algorithm is TensynHash. The execution layer is EVM-compatible. See [What is Atveno](/en/intro).
+
+### What does "quantum-friendly" mean? Do I need a quantum computer?
+
+No. It refers to QM5, a five-qubit circuit inside TensynHash that is simulated with integer arithmetic on ordinary classical hardware. It does not mean quantum acceleration or post-quantum cryptography. See [The Three Stages](/en/learn/tensynhash/stages).
+
+### Is the public Testnet live? What are its Chain ID and RPC URL?
+
+Yes, the public Testnet is live. Its Chain ID is `20261117` and its HTTPS RPC is `https://rpc-testnet.atveno.ai`; see [Network Information](/en/intro/network) for the other connection details, and use only the values published there.
+
+### Will the Testnet be reset?
+
+It may be upgraded or reset, and a reset sets balances to zero.
+
+### How do I get test tokens?
+
+Claim test ATV from the [Atveno Testnet Faucet](https://faucet.atveno.ai).
+
+### Can I run my own node on the Testnet?
+
+Yes, once the node software, `atvenod`, is released. Running nodes is part of the public Testnet; setup is covered in [Install & Run a Node](/en/nodes/install).
+
+### How many confirmations should I wait for?
+
+Confirmation on Atveno is probabilistic: the more confirmations, the harder a reorg becomes. Recommended confirmations will be announced separately; [Confirmations & Reorgs](/en/learn/finality) explains how to decide.
+
+## Development
+
+### Can I use common EVM wallets and developer tools?
+
+Yes, after setting them up for Atveno. MetaMask, Hardhat, Foundry, ethers.js and viem all use the standard JSON-RPC. Set the network parameters and compile for `london`; see [Compile & Deploy Contracts](/en/build/contracts). Other adjustments are listed in [EVM Compatibility](/en/build/differences).
+
+### Why does my contract fail to deploy, or stop halfway through execution?
+
+Most often the contract was compiled for a newer EVM version and uses `PUSH0` or other opcodes Atveno does not have, which halt with `NotActivated`. From 0.8.20, Solidity's default target emits `PUSH0`, so set `evm_version = "london"` explicitly.
+
+### Why can't I use the `safe` and `finalized` block tags?
+
+They assume deterministic finality, which PoDW does not provide, so Atveno's RPC rejects them with an error; see [Error Codes](/en/reference/errors). Use `latest` or an explicit block number and judge confirmations separately.
+
+### Can I use the usual addresses of the CREATE2 factory or Multicall3?
+
+Yes. They are already deployed at their usual addresses on the public Testnet, ready to use. Other contracts that rely on keyless deployment cannot be deployed that way, because Atveno rejects old-style transactions without a Chain ID; use an ordinary transaction instead. See [Keyless Deployments & Multicall3](/en/build/differences/keyless-deployments).
+
+### Which methods does the public RPC provide?
+
+The standard query and transaction-submission methods that wallets and applications commonly use; see [Open Methods](/en/reference/methods) for the list. Sign transactions locally before submitting them.
+
+## Mining
+
+### What do I mine with?
+
+`atveno-miner`, which mines TensynHash on NVIDIA GPUs or the CPU. Prebuilt binaries for Linux and Mac are on [GitHub Releases](https://github.com/atveno/atveno-miner/releases), and [Using atveno-miner](/en/nodes/atveno-miner) covers setup. The mining endpoint address will be announced separately on [Network Information](/en/intro/network).
+
+### Which GPUs can I use?
+
+NVIDIA RTX 20 series or newer; for requirements, see [Mining on NVIDIA GPUs](/en/nodes/atveno-miner/gpu). Without an NVIDIA card you can mine on the CPU; see [Start mining](/en/nodes/atveno-miner#start-mining).
+
+### How are block rewards paid?
+
+Each block pays its reward to the single beneficiary in its header; see [Block Rewards & Fees](/en/learn/rewards). Reward amounts and issuance will be published with the network parameters.
+
+## Participation
+
+### How do I join Compute Pioneers?
+
+[Compute Pioneers](/en/nodes/compute-pioneer) is a pilot program for mining on the network with NVIDIA GPUs. Participation is by application on the [Atveno website](https://atveno.ai/pioneer/apply).
+
+### How do I report a problem?
+
+For ordinary bugs, see [Bug Reports](/en/participate/bug-reports). Do not post exploitable security issues publicly; report them privately as described in [Security Reports](/en/participate/security).

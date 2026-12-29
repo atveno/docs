@@ -1,0 +1,16 @@
+---
+title: "Light Read Methods"
+description: "The locally verified read methods atveno-lightd offers."
+---
+
+`atveno-lightd` verifies supported block headers and proofs locally and offers these read methods:
+
+| Method | Returns |
+| --- | --- |
+| `atveno_getHeader` | Locally verified block header |
+| `atveno_getAccountProof` | Locally verified account state |
+| `atveno_getStorageProof` | Locally verified storage values |
+| `atveno_getTransactionProof` | Locally verified transaction inclusion |
+| `atveno_getReceiptProof` | Locally verified receipt inclusion |
+
+Each method returns the verified result rather than the raw proof nodes. Transaction and receipt queries take an explicit block and index, unlike a full node's lookup by transaction hash. `atveno-lightd` serves these reads only; it does not run `eth_call` or tracing requests, and does not mine. Full parameters for each method are to be announced; see [Light Daemon](/en/nodes/light-daemon).

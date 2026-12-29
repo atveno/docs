@@ -1,0 +1,48 @@
+---
+title: "eth_feeHistory"
+description: "Returns base fees and tip distribution for recent blocks."
+---
+
+Returns the base fees, gas usage and tip percentiles of a range of blocks, for setting `maxFeePerGas` and `maxPriorityFeePerGas` on EIP-1559 transactions.
+
+## Parameters
+
+<Params>
+  <Param name="blockCount" type="QUANTITY" required>How many blocks to include. The public RPC caps the count and returns `-32005` above the cap; limits will be announced separately on [Network Information](/en/intro/network).</Param>
+  <Param name="newestBlock" type="QUANTITY | TAG" required>The newest block in the range. A block number (hex), or `latest`, `earliest` or `pending`. `safe` and `finalized` are rejected (`-39001`); see [Block selectors](/en/reference#block-selectors).</Param>
+  <Param name="rewardPercentiles" type="Array<Number>">Ascending percentiles from 0 to 100, e.g. `[25, 75]`; without them no `reward` is returned.</Param>
+</Params>
+
+## Returns
+
+<Params>
+  <Param name="oldestBlock" type="QUANTITY">The oldest block number in the range.</Param>
+  <Param name="baseFeePerGas" type="Array<QUANTITY>">Each block's base fee, plus one more entry for the next block's base fee.</Param>
+  <Param name="gasUsedRatio" type="Array<Number>">Each block's gas usage ratio.</Param>
+  <Param name="reward" type="Array<Array<QUANTITY>>">Each block's tips at the requested percentiles.</Param>
+</Params>
+
+## Example
+
+```bash tab="Request"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_feeHistory", "params": ["0x5", "latest", [25, 75]]}'
+```
+
+```json tab="Response"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "oldestBlock": "0x<oldest block>",
+    "baseFeePerGas": ["0x<base fee>"],
+    "gasUsedRatio": [0.5],
+    "reward": [["0x<25th percentile tip>", "0x<75th percentile tip>"]]
+  }
+}
+```
+
+## Notes
+
+- The base fee is burned and the tip goes to the block beneficiary; see [Fees & Estimation](/en/build/transactions/fees).

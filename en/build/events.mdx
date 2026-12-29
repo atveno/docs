@@ -1,0 +1,40 @@
+---
+title: "Events & Reorg Handling"
+description: "Read contract events with eth_getLogs and WSS subscriptions, and retract and backfill them when the chain reorganizes."
+---
+
+Contract events are recorded as logs in transaction receipts. You can read them in two ways: query ranges with `eth_getLogs` over HTTP, or receive them live with a `logs` subscription over WebSocket. Atveno's chain head can change in a reorg, so an event listener must be able to retract events it has processed and query again.
+
+<Callout type="warn" title="Public Testnet">
+  Subscriptions need a WebSocket (WSS) endpoint. The public Testnet's WSS endpoint will be announced separately on [Network Information](/en/intro/network); without a WSS endpoint, poll with `eth_getLogs`.
+</Callout>
+
+## Two ways to read events
+
+| Method | Use it to | Limits |
+| --- | --- | --- |
+| [`eth_getLogs`](/en/reference/methods/logs/eth-getlogs) (HTTP) | Backfill history, recover after a disconnect, reconcile periodically | Use explicit block numbers. The RPC caps the block range and the number of addresses and topics per call, and returns `-32005` above the cap; limits will be announced separately on [Network Information](/en/intro/network) |
+| `logs` subscription via `eth_subscribe` (WSS) | Receive new events in real time | Subscribe again after a disconnect and backfill the blocks you missed; see [WebSocket subscriptions](/en/reference/methods/subscriptions) |
+
+HTTP filters (`eth_newFilter`, `eth_getFilterChanges`) can stop working after a reconnect or an endpoint change, so they should not be your only source of events.
+
+## Recommended flow
+
+1. **Record progress**: store the number and hash of the last block you processed.
+2. **Backfill in ranges**: get the head with `eth_blockNumber`, then call `eth_getLogs` from your last position onward with explicit `fromBlock` and `toBlock`, keeping each range within the RPC's limit. Do not mix a block number with `latest`.
+3. **Go live**: once you reach the head, switch to a `logs` subscription for new events.
+4. **Settle after confirmations**: treat an event as final only after its block has the number of confirmations you require. Recommended confirmations will be announced separately on [Network Information](/en/intro/network).
+5. **Check continuity**: for each new block, check that its `parentHash` equals the hash of the previous block you recorded; a mismatch means a reorg happened.
+
+```bash title="Backfill a range of blocks"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"eth_getLogs","params":[{"fromBlock":"0x<from block>","toBlock":"0x<to block>","address":"0x<contract address>","topics":["0x<event signature hash>"]}]}'
+```
+
+## Handling reorgs
+
+- **Retract events**: when a subscription delivers a log with `removed` set to `true`, retract the records derived from it.
+- **Roll back to the common ancestor**: when a block hash you recorded is no longer canonical (`eth_getBlockByNumber` returns a different hash at that height), walk back to a block still on the canonical chain, retract every record after it, then backfill along the new canonical chain.
+- **Deduplicate on a unique key**: use `blockHash` plus `logIndex`, or `transactionHash` plus `logIndex`. A block number is only a height; the same height can hold a different block before and after a reorg.
+- **Reconcile periodically**: disconnects and service limits can drop notifications, so check chain continuity against your stored block hashes regularly instead of relying on the subscription alone.

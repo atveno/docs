@@ -1,0 +1,82 @@
+---
+title: "網路資訊"
+description: "公開測試網已上線：連線資訊、已公開的資源、鏈參數，以及將另行公佈的項目。"
+---
+
+公開測試網已經上線，白皮書、本文件與 `atveno-miner` 礦工程式均已公開。
+
+## 現在就能使用
+
+<Cards>
+  <Card icon={<BookOpen />} title="白皮書" href="https://atveno.ai/whitepaper">PoDW 共識與 TensynHash 演算法的完整說明。</Card>
+  <Card icon={<Droplet />} title="水龍頭" href="https://faucet.atveno.ai">領取測試 ATV，用來支付測試網的 Gas。</Card>
+  <Card icon={<Search />} title="區塊瀏覽器" href="https://scan.atveno.ai">查詢測試網上的區塊、交易、位址與合約。</Card>
+  <Card icon={<Download />} title="atveno-miner" href="https://github.com/atveno/atveno-miner/releases">以 NVIDIA GPU 或 CPU 挖礦的 TensynHash 礦工程式，提供預先建置的 Linux 與 Mac 執行檔。</Card>
+  <Card icon={<Pickaxe />} title="挖礦指南" href="/zh/nodes/atveno-miner">下載、安裝並設定 atveno-miner。</Card>
+  <Card icon={<MessagesSquare />} title="Discord" href="https://discord.com/invite/aCuKY5AUte">與團隊和其他參與者交流。</Card>
+</Cards>
+
+## 鏈參數
+
+| 項目 | 值 |
+| --- | --- |
+| 網路名稱 | `Atveno Testnet` |
+| Chain ID | `20261117`（十六進位 `0x13528fd`） |
+| HTTPS RPC | `https://rpc-testnet.atveno.ai` |
+| 區塊瀏覽器 | `https://scan.atveno.ai` |
+| 原生代幣符號 | `ATV` |
+| 共識 | [PoDW](/zh/learn/consensus)，工作演算法為 TensynHash |
+| 選鏈 | 依累計難度；確認是機率性的，見[交易確認與鏈重組](/zh/learn/finality) |
+| 目標出塊時間 | 約 10.6 秒 |
+| 區塊 Gas 上限 | 30,000,000 |
+| EVM | 自第 0 個區塊起啟用；合約編譯目標與限制見 [EVM 相容性](/zh/build/differences) |
+| 手續費 | EIP-1559：基礎費銷毀，優先費歸區塊受益人，見[區塊獎勵與手續費](/zh/learn/rewards) |
+| 位址格式 | `0x` 開頭的 20 位元組位址，支援 EIP-55 檢查碼 |
+| 常用合約 | CREATE2 部署器、Multicall3 等已預先部署，位址見[無金鑰部署與 Multicall3](/zh/build/differences/keyless-deployments) |
+
+## 將另行公佈
+
+以下資訊將另行公佈於本頁：
+
+- WSS 端點與 RPC 使用上限
+- 挖礦入口位址
+- 最低難度與 TensynHash 參數
+- 建議確認數
+- 創世哈希與政策哈希
+
+請只使用本頁公佈的數值。公開測試網可能升級或重置，重置後餘額歸零。
+
+## 主網
+
+主網規劃於公開測試網之後推出，參數將另行公佈。見[願景與路線圖](/zh/intro/vision)。
+
+## 加入錢包
+
+在任何支援自訂網路的 EVM 錢包中手動加入：
+
+| 欄位 | 填入 |
+| --- | --- |
+| 網路名稱 | `Atveno Testnet` |
+| RPC URL | `https://rpc-testnet.atveno.ai` |
+| Chain ID | `20261117` |
+| 貨幣符號 | `ATV` |
+| 區塊瀏覽器 URL | `https://scan.atveno.ai` |
+
+完整流程見[快速開始](/zh/build)。
+
+## 核對你連到的網路
+
+連線後，用 `eth_chainId` 確認 RPC 回傳的 Chain ID。本文件的範例指令都以 `$ATVENO_RPC_URL` 代表 RPC 端點，請先設定：
+
+```bash
+export ATVENO_RPC_URL=https://rpc-testnet.atveno.ai
+export ATVENO_CHAIN_ID=20261117
+```
+
+```bash
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}'
+```
+
+正確的回傳值是 `"0x13528fd"`（十進位 20261117）。Chain ID 一致只是必要條件。做本地證明驗證時，還需要核對創世哈希與鏈規範。

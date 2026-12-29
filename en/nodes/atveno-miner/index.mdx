@@ -1,0 +1,112 @@
+---
+title: "Using atveno-miner"
+description: "Download atveno-miner, fill in your endpoint and wallet, start mining on NVIDIA GPUs or the CPU, and keep it running."
+---
+
+`atveno-miner` is Atveno's TensynHash miner. It mines on NVIDIA GPUs (by default on every card in the machine) or on the CPU (with `--cpu`); on a Mac it always mines on the CPU. The miner connects through a mining endpoint. Prebuilt binaries for Linux and Mac are published on [GitHub](https://github.com/atveno/atveno-miner), with their checksums in `SHA256SUMS` (Linux) and `SHA256SUMS-macos` (Mac).
+
+## Requirements
+
+| | |
+| --- | --- |
+| Operating system | Linux x86-64 with glibc 2.34 or newer (Ubuntu 22.04 or newer), or a Mac with Apple silicon (M1 or newer). On Windows 10 or 11, use WSL 2; see [Mining on Windows](/en/nodes/atveno-miner/windows). |
+| GPU | For GPU mining: NVIDIA RTX 20 series (Turing) or newer. |
+| NVIDIA driver | For GPU mining: 580 or newer. Only the driver is needed, not the CUDA Toolkit. |
+| CPU | For CPU mining: any x86-64 processor (Intel or AMD), or Apple silicon. No NVIDIA card or driver is needed. |
+| Mining endpoint | An address of the form `stratum+tcp://host:port`; see [Mining Connection](/en/nodes/connection). |
+| Wallet | An EVM address (`0x` plus 40 hex digits). |
+
+For GPU mining, check the driver with `nvidia-smi`: it must list every card and a driver version of 580 or newer. On Ubuntu, install the driver with `sudo ubuntu-drivers install`, then reboot.
+
+## Download
+
+```bash tab="Linux"
+curl -LO https://github.com/atveno/atveno-miner/releases/latest/download/atveno-miner
+chmod +x atveno-miner
+./atveno-miner --version
+```
+
+```bash tab="Mac"
+curl -LO https://github.com/atveno/atveno-miner/releases/latest/download/atveno-miner-macos-arm64
+chmod +x atveno-miner-macos-arm64
+./atveno-miner-macos-arm64 --version
+```
+
+On a Mac, run these commands in **Terminal**. Do not download the file with a browser: macOS blocks it.
+
+`--version` prints the version and build commit, for example `atveno-miner 0.3.0 git_commit=…`. Download the miner only from [GitHub Releases](https://github.com/atveno/atveno-miner/releases). If `curl` is missing on Ubuntu, install it with `sudo apt update && sudo apt install -y curl`.
+
+## Fill in your values
+
+The commands below contain placeholders. Replace each one, angle brackets included, before you run a command.
+
+| Placeholder | Replace with | Example |
+| --- | --- | --- |
+| `<endpoint-url>` | The mining endpoint address | `stratum+tcp://mining.example.com:3333` |
+| `<wallet>` | Your own wallet address; rewards are paid to it, so check it carefully | `0x1234567890abcdef1234567890abcdef12345678` |
+| `<worker>` | A name for this machine, so you can tell your machines apart. Required | `rig01` |
+
+The example wallet is not a real address. Never copy it, or the rewards are lost.
+
+## Start mining
+
+```bash tab="All GPUs"
+./atveno-miner --pool-url <endpoint-url> --pool-login <wallet>.<worker>
+```
+
+```bash tab="Some GPUs"
+./atveno-miner --pool-url <endpoint-url> --pool-login <wallet>.<worker> --gpu-devices 0,2
+```
+
+```bash tab="CPU"
+./atveno-miner --pool-url <endpoint-url> --pool-login <wallet>.<worker> --cpu
+```
+
+```bash tab="Mac"
+./atveno-miner-macos-arm64 --pool-url <endpoint-url> --pool-login <wallet>.<worker>
+```
+
+`--cpu` mines on the CPU, using every logical CPU; to use fewer threads, give their number, for example `--cpu 16`.
+
+A Mac needs no `--cpu` and uses every CPU core; to keep it responsive, give fewer threads, for example `--cpu 6`. Mining stops while the Mac sleeps: to keep it awake, put `caffeinate -i` before the command. Closing the lid still puts a MacBook to sleep.
+
+Repeat `--pool-url` to add backup endpoints: they are tried in order, and the miner returns to the first one when it recovers. For choosing cards, see [Mining on NVIDIA GPUs](/en/nodes/atveno-miner/gpu); for what the miner prints, see [Hashrate & Output](/en/nodes/atveno-miner/hashrate).
+
+## Run in the background
+
+On Linux, to keep mining after you close the terminal or SSH session, start the miner with `nohup`. Its output goes to `miner.log`:
+
+```bash
+nohup ./atveno-miner --pool-url <endpoint-url> --pool-login <wallet>.<worker> > miner.log 2>&1 &
+```
+
+Follow the log with `tail -f miner.log` (`Ctrl-C` stops watching, not mining), and stop the miner with `pkill atveno-miner`. The miner does not start again after a reboot; run the `nohup` command again.
+
+## Update
+
+Stop the miner and delete the old file:
+
+```bash tab="Linux"
+pkill atveno-miner
+rm atveno-miner
+```
+
+```bash tab="Mac"
+pkill atveno-miner
+rm atveno-miner-macos-arm64
+```
+
+Then [download](/en/nodes/atveno-miner#download) the new version and start it again. Do not download over the file of a running miner: on Linux the download fails, and on a Mac the system kills the new file when it starts.
+
+## Options
+
+| Option | Meaning |
+| --- | --- |
+| `--pool-url <URL>` | Required. Mining endpoint, `stratum+tcp://host:port`; repeat it to add backups, tried in order |
+| `--pool-login <WALLET.WORKER>` | Required. Your wallet address and a worker name, joined by a dot; see [Login](/en/nodes/connection#login) |
+| `--gpu-devices <INDEXES>` | Cards to mine on, such as `0` or `0,2`. Default: every card. Not on a Mac |
+| `--cpu [THREADS]` | Mine on the CPU instead of the cards: on every logical CPU, or on the number of threads given, such as `--cpu 16` |
+| `--status-bind <ADDRESS:PORT>` | Serve `/status` and `/metrics`; bind it to `127.0.0.1` or a private network only. See [Status, Metrics & Logs](/en/nodes/connection/status) |
+| `--log-format <FORMAT>` | `terminal` (default, local time); `json` or `compact` print every event in full, in UTC |
+| `--benchmark-gpu` | Measure the selected cards and exit without mining. Not on a Mac |
+| `-h`, `--help` / `-V`, `--version` | Print help or the version |

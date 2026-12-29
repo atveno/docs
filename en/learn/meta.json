@@ -1,0 +1,20 @@
+{
+  "title": "Learn",
+  "description": "How the protocol works: consensus, TensynHash, rewards and confirmations",
+  "root": true,
+  "pages": [
+    "---Getting started---",
+    "index",
+    "---Consensus---",
+    "tensynhash",
+    "consensus",
+    "finality",
+    "---Economics---",
+    "economics",
+    "rewards",
+    "---Verification---",
+    "light",
+    "---Resources---",
+    "glossary"
+  ]
+}

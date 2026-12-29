@@ -1,0 +1,39 @@
+---
+title: "eth_sendRawTransaction"
+description: "Submits a signed transaction."
+---
+
+Sends a locally signed transaction to the node's transaction pool and returns its hash. The public RPC never signs on your behalf.
+
+## Parameters
+
+<Params>
+  <Param name="signedTransaction" type="DATA" required>The signed, encoded transaction; typed transactions use the EIP-2718 envelope.</Param>
+</Params>
+
+## Returns
+
+<Params>
+  <Param name="result" type="DATA, 32 bytes">The transaction hash.</Param>
+</Params>
+
+## Example
+
+```bash tab="Request"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_sendRawTransaction", "params": ["0x<signed transaction>"]}'
+```
+
+```json tab="Response"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": "0x<transaction hash>"
+}
+```
+
+## Notes
+
+- A returned hash only means the transaction entered the transaction pool, not that it was included; confirm the outcome with [`eth_getTransactionReceipt`](/en/reference/methods/transactions/eth-gettransactionreceipt).
+- Types 0 (with an EIP-155 Chain ID), 1 and 2 are accepted. Transactions without a Chain ID or with another chain's, High-S signatures, types 3 and 4, and transactions larger than 128 KiB when encoded are rejected; see [Transaction Types](/en/build/transactions).

@@ -1,0 +1,82 @@
+---
+title: "Network Information"
+description: "The public Testnet is live: connection details, what is available today, the chain parameters, and what is still to be announced."
+---
+
+The public Testnet is live. The whitepaper, these docs and the `atveno-miner` client are published.
+
+## Available today
+
+<Cards>
+  <Card icon={<BookOpen />} title="Whitepaper" href="https://atveno.ai/whitepaper">PoDW consensus and the TensynHash algorithm, in full.</Card>
+  <Card icon={<Droplet />} title="Faucet" href="https://faucet.atveno.ai">Claim test ATV to pay gas on the Testnet.</Card>
+  <Card icon={<Search />} title="Block explorer" href="https://scan.atveno.ai">Look up blocks, transactions, addresses and contracts on the Testnet.</Card>
+  <Card icon={<Download />} title="atveno-miner" href="https://github.com/atveno/atveno-miner/releases">The TensynHash miner for NVIDIA GPUs and CPUs, with prebuilt binaries for Linux and Mac.</Card>
+  <Card icon={<Pickaxe />} title="Mining guide" href="/en/nodes/atveno-miner">Download, install and configure atveno-miner.</Card>
+  <Card icon={<MessagesSquare />} title="Discord" href="https://discord.com/invite/aCuKY5AUte">Talk with the team and other participants.</Card>
+</Cards>
+
+## Chain parameters
+
+| Item | Value |
+| --- | --- |
+| Network name | `Atveno Testnet` |
+| Chain ID | `20261117` (hex `0x13528fd`) |
+| HTTPS RPC | `https://rpc-testnet.atveno.ai` |
+| Block explorer | `https://scan.atveno.ai` |
+| Native token symbol | `ATV` |
+| Consensus | [PoDW](/en/learn/consensus), with the TensynHash work algorithm |
+| Fork choice | Accumulated difficulty; confirmation is probabilistic, see [Confirmations & Reorgs](/en/learn/finality) |
+| Target block time | About 10.6 seconds |
+| Block gas limit | 30,000,000 |
+| EVM | Active from block 0; for the contract compile target and limits, see [EVM Compatibility](/en/build/differences) |
+| Fees | EIP-1559: the base fee is burned and priority fees go to the block beneficiary; see [Block Rewards & Fees](/en/learn/rewards) |
+| Address format | `0x`-prefixed 20-byte addresses with EIP-55 checksums |
+| Common contracts | The CREATE2 deployer, Multicall3 and others are already deployed; for addresses, see [Keyless Deployments & Multicall3](/en/build/differences/keyless-deployments) |
+
+## To be announced
+
+These details will be announced separately on this page:
+
+- WSS endpoint and RPC limits
+- Mining endpoint address
+- Minimum difficulty and TensynHash parameters
+- Recommended confirmations
+- Genesis hash and policy hash
+
+Use only the values published here. The public Testnet may be upgraded or reset, and a reset sets balances to zero.
+
+## Mainnet
+
+Mainnet is planned after the public Testnet, and its parameters will be published separately. See [Vision & Roadmap](/en/intro/vision).
+
+## Add to your wallet
+
+Add the network manually in any EVM wallet that supports custom networks:
+
+| Field | Value |
+| --- | --- |
+| Network name | `Atveno Testnet` |
+| RPC URL | `https://rpc-testnet.atveno.ai` |
+| Chain ID | `20261117` |
+| Currency symbol | `ATV` |
+| Block explorer URL | `https://scan.atveno.ai` |
+
+For the full walkthrough, see [Quickstart](/en/build).
+
+## Check which network you are on
+
+After connecting, check the Chain ID with `eth_chainId`. Command examples in these docs use `$ATVENO_RPC_URL` for the RPC endpoint; set it first:
+
+```bash
+export ATVENO_RPC_URL=https://rpc-testnet.atveno.ai
+export ATVENO_CHAIN_ID=20261117
+```
+
+```bash
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}'
+```
+
+The expected result is `"0x13528fd"` (20261117 in decimal). A matching Chain ID is necessary but not sufficient. For local proof verification, also check the genesis hash and the chain specification.

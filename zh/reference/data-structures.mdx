@@ -1,0 +1,50 @@
+---
+title: "資料結構"
+description: "RPC 的編碼慣例，以及區塊、交易與回執的常用欄位。"
+---
+
+## 編碼慣例
+
+| 資料類別 | 表示方式 | 讀取要求 |
+| --- | --- | --- |
+| `Quantity` | 帶 `0x` 字首的最短十六進位整數，零為 `0x0` | 不加無意義的前導零；大整數採用精確整數處理 |
+| `Data` | 帶 `0x` 字首、每位元組兩個十六進位字元的位元組串 | 保留位元組長度；空位元組串為 `0x` |
+| 位址 | 20 位元組位址的十六進位表示 | 連同目標網路與用途一起核對 |
+| 哈希與根承諾 | 相應 32 位元組值的十六進位表示 | 按欄位語意區分交易哈希、區塊哈希、狀態根等 |
+
+通用 JSON-RPC 十六進位慣例見 [以太坊 JSON-RPC 編碼說明](https://ethereum.org/developers/docs/apis/json-rpc/#hex-value-encoding)。本地設定檔、CLI 參數和自訂證明結構可能使用不同型別，不能直接套用 RPC 欄位編碼。
+
+## 區塊欄位
+
+下表說明已入塊區塊的常用欄位；完整物件還包含交易、叔塊及其他相關資訊。
+
+| 欄位 | 含義 |
+| --- | --- |
+| `number`、`hash`、`parentHash` | 區塊高度、區塊哈希與父區塊哈希 |
+| `stateRoot` | 執行該區塊後的帳戶狀態根 |
+| `transactionsRoot` | 區塊交易樹根 |
+| `receiptsRoot` | 區塊回執樹根 |
+| `sha3Uncles` | 叔塊列表的哈希 |
+| `miner` | 區塊頭中的單一受益人位址，不等同於礦機名稱 |
+| `difficulty` | 該區塊的難度欄位，需按適用協議規則驗證 |
+| `totalDifficulty` | 由已驗證的祖先關係累計而得，不等同於區塊高度 |
+| `nonce`、`mixHash` | 存放 PoDW 工作證明的封印欄位，依該高度的 TensynHash 規則解釋，見[區塊頭綁定](/zh/learn/tensynhash/header-binding) |
+| `timestamp` | 區塊時間戳 |
+| `gasLimit`、`gasUsed` | 區塊 Gas 上限與實際使用量 |
+| `baseFeePerGas` | EIP-1559 基礎費 |
+
+回應會區分已入塊、待處理和叔塊三種情境。例如，待處理區塊的 `hash`、`miner`、`nonce`、`totalDifficulty` 可以為 `null`；叔塊回應不含 `totalDifficulty`。請把這些欄位當作可能缺少的值處理，不要自行補零或計算累計值。
+
+## 交易與回執
+
+| 項目 | 常用欄位 | 說明 |
+| --- | --- | --- |
+| 交易身分與定位 | `hash`、`blockHash`、`blockNumber`、`transactionIndex` | 待處理交易的區塊定位欄位可能為空 |
+| 呼叫內容 | `from`、`to`、`value`、`input`、`nonce` | `to` 為空可表示合約建立；需按交易類型解讀 |
+| 交易類型與簽名 | `type`、`chainId`、`v`、`r`、`s` | 支援範圍見[交易類型](/zh/build/transactions)，簽名仍須通過驗證 |
+| Gas 與費用 | `gas`、`gasPrice`、`maxFeePerGas`、`maxPriorityFeePerGas` | 動態費用欄位按交易類型出現；區分 Gas 數量、費用報價與實際執行費用 |
+| 存取清單 | `accessList` | 在相應類型的交易中列出存取的位址和儲存位置 |
+| 回執執行結果 | `status`、`gasUsed`、`cumulativeGasUsed`、`effectiveGasPrice` | `status` 為 `0x1` 表示該次執行成功，`0x0` 表示失敗 |
+| 合約建立與日誌 | `contractAddress`、`logs`、`logsBloom` | 合約位址需結合成功回執判斷；日誌見[事件監聽與重組處理](/zh/build/events) |
+
+回執查詢回傳 `null` 只說明目前服務未回傳該回執，不能單憑它判斷交易已經失敗、被永久丟棄或從未提交。

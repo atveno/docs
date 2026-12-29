@@ -1,0 +1,75 @@
+---
+title: "Light 驗證端"
+description: "atveno-lightd 的設定、證明提供方設定與讀取方法。"
+---
+
+`atveno-lightd` 從多個證明提供方取得證據，在本地驗證後提供讀取服務。它不需要全節點的快照或歷史資料庫。運作原理見 [Light 與鏈上證明](/zh/learn/light)。
+
+`atveno-lightd` 的發佈版本、測試網的鏈規範名稱與公開的證明提供方位址待公佈。
+
+## 準備證明提供方
+
+需要 2 到 4 個證明提供方，彼此的 `stable_id`、營運網域與 HTTP 端點都不能重複。每個提供方是開啟了證據介面的 Archive 或 PrunedFull 全節點，並且應由不同的人獨立營運。bootnode 只負責節點發現，不能算進提供方數量。
+
+遠端端點必須使用 HTTPS；明文 HTTP 只允許回送或私有位址。
+
+## 設定檔
+
+```toml title="/etc/atveno/light.toml"
+schema_version = 1
+node_name = "light-a"
+chain_spec = "待公佈"
+
+# RPC 與健康檢查監聽，請保持在本機或私有網路
+listen_addr = "127.0.0.1:9750"
+metrics_addr = "127.0.0.1:9751"
+
+# 選填：保存已驗證的區塊頭，供重啟恢復；不是可信的檢查點
+state_path = "/var/lib/atveno/light/header-state.bin"
+
+[[proof_providers]]
+stable_id = "provider-a"
+operator_domain = "provider-a.example"
+http_url = "https://proof-a.example/rpc"
+
+[[proof_providers]]
+stable_id = "provider-b"
+operator_domain = "provider-b.example"
+http_url = "https://proof-b.example/rpc"
+```
+
+範例中的提供方識別碼與網址都要換成實際值。設定檔也可以設定日誌檔、格式、等級與輪替。
+
+## 啟動
+
+```bash
+atveno-lightd --config /etc/atveno/light.toml --check-config
+atveno-lightd --config /etc/atveno/light.toml
+```
+
+- `--config` 預設為 `/etc/atveno/light.toml`。
+- `--check-config` 只檢查設定檔與鏈規範，不連線提供方、不綁定任何連接埠。
+- 正式啟動時會先檢查每個提供方，全部通過後才開始監聽；任何一個提供方無法連線、資料不一致或不支援證據協議，程式就不會啟動。
+
+## 讀取方法
+
+| 類型 | 方法 |
+| --- | --- |
+| 標準讀取（經本地驗證） | `eth_chainId`、`net_version`、`eth_blockNumber`、`eth_getBalance`、`eth_getTransactionCount`、`eth_getStorageAt` |
+| 證明讀取 | `atveno_*` 區塊頭、帳戶、儲存、交易與回執證明方法，見 [Light 讀取方法](/zh/reference/atveno-methods/light-methods) |
+
+以下請求會被拒絕：批次請求、`eth_call` 與追蹤方法、`pending`／`safe`／`finalized` 標籤、EIP-1898 區塊物件、十進位或 JSON 數字形式的區塊號，以及其他未列出的方法。`latest` 固定為已驗證的鏈頭，`earliest` 代表創世區塊。
+
+## 交易轉送（選用）
+
+設定 `[signed_tx_relay]` 後，Light 才接受 `eth_sendRawTransaction`，並把交易位元組原樣轉送到指定端點。它不簽名、不解碼、也不執行交易；轉送端點必須回傳與 Light 本地計算一致的交易哈希，且應獨立於所有證明提供方。
+
+## 就緒與監控
+
+| 路徑 | 說明 |
+| --- | --- |
+| `/health`、`/healthz` | 程式狀態 |
+| `/ready`、`/readyz` | 就緒時回傳狀態；提供方尚未達成法定數量時回傳錯誤 `-32011` |
+| `/metrics`（`metrics_addr`） | Prometheus 指標 |
+
+就緒代表：鏈規範驗證通過、所有提供方通過身分與證據協議檢查、已完整驗證一個多方一致的最新鏈頭，且監聽已綁定。可用的提供方不足時，讀取會直接失敗並回報未就緒，不會回傳過時或未經驗證的值。

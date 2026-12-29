@@ -1,0 +1,14 @@
+---
+title: "atveno_nodeStatus"
+description: "查詢節點是否存活，以及最新狀態是否已持久化就緒。"
+---
+
+回報節點是否存活，以及最新狀態是否已寫入持久儲存並可恢復。公開 RPC 不提供這個方法，請查詢自己執行的節點。
+
+| 欄位 | 含義 |
+| --- | --- |
+| `live` | 節點程式是否正常執行 |
+| `durableReady` | 持久化是否就緒 |
+| `durablePersistence` | 持久化狀態，就緒時為 `"ready"` |
+
+連接埠可以連上，不代表節點已經就緒。營運者在節點啟動或恢復後，應等到 `live` 為 `true`、`durableReady` 為 `true`、`durablePersistence` 為 `"ready"`，再導入流量。完整回應格式待公佈。

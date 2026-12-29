@@ -1,0 +1,23 @@
+name: Problem in the docs
+description: Something in the documentation is wrong, missing or unclear
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page.
+      placeholder: https://docs.atveno.ai/en/build/contracts
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: Quote the text, and say what you expected or what happened when you followed it.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested text
+      description: Optional.

@@ -1,0 +1,10 @@
+{
+  "title": "TensynHash",
+  "pages": [
+    "stages",
+    "targets",
+    "header-binding",
+    "verification",
+    "upgrades"
+  ]
+}

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Problem with the miner
+    url: https://github.com/atveno/atveno-miner/issues/new/choose
+    about: Report a problem with atveno-miner in its own repository.
+  - name: Ask a question
+    url: https://discord.com/invite/aCuKY5AUte
+    about: Ask about building, mining and the Testnet in the Atveno Discord.
+  - name: Report a vulnerability
+    url: https://github.com/atveno/docs/security/policy
+    about: Report exploitable problems privately, not in a public issue.

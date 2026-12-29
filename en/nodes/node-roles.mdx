@@ -1,0 +1,57 @@
+---
+title: "Node Roles & Storage Modes"
+description: "The core, sentry, public-rpc and bootnode deployment roles, and the Archive and PrunedFull storage modes."
+---
+
+Deploying the full node `atvenod` involves two independent choices: the **role** sets its place in the network topology, and the **storage mode** sets how much history it keeps. Neither changes the consensus rules; Archive is a storage choice, not a different kind of node.
+
+## Roles
+
+| Role | Purpose | Default listeners |
+| --- | --- | --- |
+| `core` | Validates blocks and can open the mining interface and act as a block-production backend when configured; only connects to topology-admitted peers, usually behind sentries | P2P and discovery on loopback only |
+| `sentry` | Faces the P2P network and protects the connectivity of the cores behind it; mining cannot be configured | P2P and discovery on all IPv4 interfaces |
+| `public-rpc` | Serves RPC to external clients, optionally with the RPC gateway providing HTTPS and WSS; RPC modules and topology rules still apply | P2P and discovery on loopback only; WebSocket off by default |
+| `bootnode` | Handles discovery only and cannot act as a proof provider | P2P and discovery on all IPv4 interfaces |
+
+Nodes on a permanent network must name their role explicitly with `--node-role`. The Light verifier is not an `atvenod` role but the separate `atveno-lightd` program; see [Light Daemon](/en/nodes/light-daemon).
+
+## Storage modes
+
+| Mode | Description | Use it when |
+| --- | --- | --- |
+| Archive (default) | Keeps the complete history | You need complete historical execution data, or run a proof provider or block explorer backend |
+| PrunedFull | Validates and executes every block but automatically removes history beyond the retention distance | You only need recent history and want to bound disk usage |
+
+PrunedFull must be enabled explicitly, with the mode, the retention distance and the maximum reorg depth all set:
+
+```toml title="atvenod configuration"
+[storage]
+mode = "pruned-full"
+retention_blocks = 10064
+max_reorg_depth = 64
+```
+
+The same can be set for one startup on the command line: `--storage.mode pruned-full --storage.retention-blocks 10064 --storage.max-reorg-depth 64`.
+
+- `retention_blocks` must be at least 10,064 (the storage engine's safe unwind minimum) and no smaller than `max_reorg_depth`. Smaller values are rejected at startup, not rounded up.
+- The transaction hash index is always kept, so transaction and receipt lookups by hash can still tell "never existed" (`null`) from "pruned" (an error).
+- Historical queries beyond the retained range return `4444` rather than an empty result.
+
+### Changing the storage mode
+
+The storage mode is recorded in the datadir manifest. An existing datadir cannot switch modes or change its retention window in place, even to more conservative values. To change it:
+
+- stop the node, keep the old datadir for rollback, and sync a new empty datadir under the new configuration; or
+- convert a verified Archive snapshot offline into a new datadir with `atvenod snapshot migrate-pruned`. The source snapshot and any existing directory are left untouched, and no service is switched automatically.
+
+## Listener addresses
+
+| Listener | CLI | Config field | Default |
+| --- | --- | --- | --- |
+| HTTP RPC | `--http.addr` | `network.http.addr` | Loopback |
+| WebSocket RPC (public-rpc only) | `--gateway-ws.addr` | `network.gateway_ws.addr` | Off |
+| P2P (TCP) | `--p2p.addr` | `network.p2p.addr` | By role, see above |
+| Discovery (UDP) | `--discovery.addr` | `network.discovery.addr` | By role, see above |
+
+`0.0.0.0` listens on all IPv4 interfaces and `::` on all IPv6 interfaces. A public IP provided by a NAT device cannot be bound unless it is assigned to a local interface; bind the local IP or a wildcard and set up forwarding instead. On permanent networks, the metrics and mining interfaces may only listen on loopback or private addresses.

@@ -1,0 +1,58 @@
+---
+title: "What is Atveno"
+description: "Atveno is an independent, EVM-compatible Layer 1 built on PoDW consensus. This page covers its design highlights and current technical baseline."
+---
+
+<Actions>
+  <Action href="/en/build" primary>Quickstart</Action>
+  <Action href="/en/nodes">Start mining</Action>
+</Actions>
+
+## Find your path
+
+<Cards>
+  <Card icon={<Code />} title="Build on Atveno" href="/en/build">Connect to the Testnet, send transactions and deploy smart contracts with Solidity and common EVM wallets and tools.</Card>
+  <Card icon={<Pickaxe />} title="Mine" href="/en/nodes">Mine TensynHash on NVIDIA GPUs or the CPU with atveno-miner.</Card>
+  <Card icon={<Server />} title="Run a node" href="/en/nodes/node-roles">Choose a node role, then install, start and monitor atvenod.</Card>
+  <Card icon={<BookOpen />} title="Learn the protocol" href="/en/learn">How PoDW consensus, TensynHash, block rewards and confirmations work.</Card>
+</Cards>
+
+## Overview
+
+Atveno is an independent public blockchain with its own consensus, PoDW (Proof of Dyadic Work), its own economic model and its own chain specification. PoDW is a proof-of-work mechanism, and its work algorithm is TensynHash. Block validity and rewards are determined by the committed chain specification and consensus rules, and every node verifies them independently under the same rules.
+
+TensynHash includes AI-related computation and QM5, a five-qubit circuit simulated on classical hardware. Every node recomputes the work. The Light verifier, `atveno-lightd`, takes evidence from several proof providers and verifies it locally instead of trusting a single RPC. See [Technical Design](/en/intro/design) for more on these designs.
+
+On the execution side, Atveno is compatible with the EVM and the standard JSON-RPC. Common wallets and development tools need some setup for Atveno; see [EVM Compatibility](/en/build/differences).
+
+## Technical baseline
+
+| Area | Current implementation |
+| --- | --- |
+| Node client | `atvenod`: syncs, verifies and executes blocks and serves the RPC |
+| Consensus | [PoDW](/en/learn/consensus), with fork choice by accumulated difficulty; valid side blocks can be included as ommers and can receive rewards as set in the chain specification |
+| Work algorithm | [TensynHash](/en/learn/tensynhash): three stages, A-hash, T-bridge and V-hash; T-bridge, including QM5, uses integer arithmetic only |
+| Algorithm upgrades | The chain specification splits heights into [eras](/en/learn/tensynhash/upgrades) and upgrades parameters at committed heights, with no chain reset |
+| Chain identity | Fixed by the Chain ID, genesis hash and policy hash; node settings cannot rewrite it |
+| Light verification | [`atveno-lightd`](/en/learn/light) requires several proof providers to agree and verifies headers and proofs locally |
+| Execution | EVM-compatible; see [EVM Compatibility](/en/build/differences) |
+| External interface | Standard JSON-RPC, plus [Atveno methods](/en/reference/atveno-methods) for block rewards, node status and the evidence protocol |
+
+For more detail, see [Technical Design](/en/intro/design) and the [Architecture Overview](/en/learn).
+
+## Chain rules are separate from node settings
+
+Atveno keeps a strict split between two kinds of configuration:
+
+- **Chain-defining parameters**: Chain ID, the EVM rules, the TensynHash activation height and parameters, the minimum difficulty, reward parameters and so on. They live in the chain specification; node settings cannot change them.
+- **Node runtime parameters**: listen addresses, the storage mode and so on, chosen by the operator at startup.
+
+Runtime parameters only decide how a node runs; no operator can rewrite the chain's consensus, economic or validity rules through its own settings.
+
+## Main programs
+
+<Cards>
+  <Card icon={<Server />} title="atvenod">Full node: syncs, verifies and executes blocks, and serves RPC.</Card>
+  <Card icon={<Pickaxe />} title="atveno-miner">TensynHash miner for NVIDIA GPUs and CPUs.</Card>
+  <Card icon={<Fingerprint />} title="atveno-lightd">Light verifier: gets evidence from several proof providers and verifies it locally.</Card>
+</Cards>

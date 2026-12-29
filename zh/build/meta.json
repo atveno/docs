@@ -1,0 +1,17 @@
+{
+  "title": "開發",
+  "description": "在 Atveno 上開發與部署智能合約",
+  "root": true,
+  "pages": [
+    "---開始---",
+    "index",
+    "ai",
+    "---EVM 相容性---",
+    "differences",
+    "transactions",
+    "---智能合約---",
+    "contracts",
+    "events",
+    "proofs"
+  ]
+}

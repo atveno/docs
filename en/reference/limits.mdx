@@ -1,0 +1,15 @@
+---
+title: "Gateway Limits"
+description: "The kinds of resource limits the public RPC applies."
+---
+
+The public RPC applies resource limits to these requests:
+
+- The block range of `eth_getLogs`, and the number of addresses and topics
+- The number of storage slots per `eth_getProof` request
+- How old a block `eth_getProof` and `eth_getAccount` can query
+- The number of blocks per `eth_feeHistory` request
+- The `gas` parameter of `eth_call` and `eth_estimateGas`
+- The number of items in a JSON-RPC batch
+
+Exceeding a limit returns `-32005`; an oversized request body or batch may return `-32600`. See [Error Codes](/en/reference/errors). The actual values, the request rate and state retention will be announced separately on [Network Information](/en/intro/network).

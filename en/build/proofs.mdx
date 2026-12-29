@@ -1,0 +1,45 @@
+---
+title: "Reading On-chain Proofs"
+description: "Verify accounts, storage and transaction inclusion with eth_getProof and the Light read methods."
+---
+
+Proofs let you avoid trusting the node that answers a query: given one trusted block header, you can check the account, storage or transaction data a node returns against the roots in that header. Atveno offers two ways to get proofs:
+
+- Call `eth_getProof` on a full node's RPC for account and storage proofs, and verify them yourself.
+- Run the Light verifier `atveno-lightd`, which fetches evidence from several proof providers, verifies it locally and returns the result. It also covers transaction and receipt inclusion.
+
+## Account and storage proofs: `eth_getProof`
+
+`eth_getProof` returns account and storage values with their Merkle Patricia proofs, as defined in [EIP-1186](https://eips.ethereum.org/EIPS/eip-1186).
+
+```bash
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"eth_getProof","params":["0x<address>",["0x<storage slot>"],"0x<block number>"]}'
+```
+
+| Returned field | Use |
+| --- | --- |
+| `accountProof` | Verify the account against the block header's `stateRoot` |
+| `balance`, `nonce`, `codeHash`, `storageHash` | The account state; `storageHash` is the root for the storage proofs |
+| `storageProof[]` | Each slot's `key`, `value` and `proof` |
+
+To verify:
+
+1. Get the header of the same block, from a source you trust (your own node or the Light verifier).
+2. Verify `accountProof` against the header's `stateRoot` to obtain the account's `storageHash`.
+3. Verify each `storageProof` against `storageHash`.
+
+Limits:
+
+- The RPC caps the number of storage slots per call and returns `-32005` above the cap; limits will be announced separately on [Network Information](/en/intro/network).
+- The public RPC only serves proofs for recent blocks, given by number or as `latest`; an older block, or a block given by hash, returns `-32005`. This error does not mean the history was pruned.
+- Queries for historical state a node has pruned return `4444`; see [Node Roles & Storage Modes](/en/nodes/node-roles).
+
+## Transaction and receipt inclusion
+
+`eth_getProof` does not cover transactions or receipts. To prove that a transaction or receipt is included in a block, use the Light verifier's `atveno_getTransactionProof` and `atveno_getReceiptProof`. Both need an explicit block and transaction index and return locally verified results; see [Light Read Methods](/en/reference/atveno-methods/light-methods).
+
+## If you would rather not verify yourself
+
+The Light verifier does the steps above for you: it verifies the headers' proof of work and accumulated difficulty and requires evidence from at least two independent providers to agree. See [Light Client & Proofs](/en/learn/light) for how it works and [Light Daemon](/en/nodes/light-daemon) for deployment.

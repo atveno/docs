@@ -1,0 +1,13 @@
+---
+title: "Atveno Methods"
+description: "Methods Atveno offers beyond the standard JSON-RPC: actual block rewards, node readiness, the node evidence protocol and the Light read methods."
+---
+
+Atveno offers the following methods beyond the standard JSON-RPC, each available in a different place:
+
+| Method | Where | Purpose |
+| --- | --- | --- |
+| `eth_getBlockReward` | Public RPC | Read the reward a block actually paid |
+| `atveno_nodeStatus` | A node you run yourself | Node liveness and durable readiness |
+| `atveno_getCapabilities`, `atveno_getHead`, `atveno_getEvidence` | Evidence interface enabled on nodes by configuration | Get headers and account, transaction and receipt evidence |
+| `atveno_getAccountProof` and others | `atveno-lightd` | Locally verified read results |

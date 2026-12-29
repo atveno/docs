@@ -1,0 +1,26 @@
+---
+title: "手續費與估算"
+description: "EIP-1559 手續費如何收取，以及如何估算 Gas 與費用。"
+---
+
+## 手續費
+
+Atveno 採用 EIP-1559 費用模型：
+
+- **基礎費（base fee）**：由協議依前一個區塊的使用量調整，每筆交易按實際 Gas 用量支付，**直接銷毀**。
+- **優先費（priority fee）**：交易願意額外支付的小費，給區塊受益人。
+
+類型 2 交易的實際單價為 `min(maxFeePerGas, baseFee + maxPriorityFeePerGas)`；`maxFeePerGas` 減去實付單價的部分不會被收取。類型 0、1 交易的 `gasPrice` 中超出基礎費的部分視為優先費。
+
+Gas 用量包含 EIP-2929 的冷熱存取成本與 EIP-3529 的退款上限，完整規則見[執行規則](/zh/build/differences/execution)。
+
+## 估算費用
+
+| 方法 | 用途 |
+| --- | --- |
+| `eth_estimateGas` | 估算交易需要的 Gas 用量 |
+| `eth_gasPrice` | 目前的參考 Gas 單價 |
+| `eth_maxPriorityFeePerGas` | 建議的優先費 |
+| `eth_feeHistory` | 最近區塊的基礎費與優先費分位數 |
+
+`eth_estimateGas` 與 `eth_call` 在與區塊執行相同的環境中模擬，但估算結果不保證交易入塊時一定成功：估算後到執行前，帳戶與合約狀態都可能改變。RPC 對單次呼叫與估算的 Gas 參數設有上限，超過時回傳 `-32005`；上限將另行公佈於[網路資訊](/zh/intro/network)。

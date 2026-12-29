@@ -1,0 +1,39 @@
+---
+title: "Bug Reports"
+description: "Report abnormal behavior you can reproduce: what to include, with a template."
+---
+
+Bug reports describe abnormal behavior that can be pinned down, such as connection errors, transaction or contract interaction problems, node operation issues, and inconsistent query results.
+
+A dedicated reporting channel will be announced on this page. Until then, you can report issues on [Discord](https://discord.com/invite/aCuKY5AUte).
+
+<Callout type="warn" title="Do not report security issues publicly">
+  For exploitable vulnerabilities or sensitive material, do not post details publicly; see [Security Reports](/en/participate/security).
+</Callout>
+
+## Template
+
+A useful bug report includes the conditions to reproduce, the steps, the expected and actual results, and the network and versions at the time:
+
+```text
+Title: [fill in]
+Impact: [affected features and scope]
+Network and Chain ID: [for example Atveno Testnet, 20261117]
+Client or application version: [fill in]
+Operating system, wallet or browser version: [as relevant]
+Time and time zone: [fill in]
+How often: [every time / intermittent / seen once so far, with the number of observations]
+Preconditions: [fill in]
+Steps to reproduce: [in order]
+Expected result: [fill in]
+Actual result and full error message: [fill in]
+Transaction hash, block hash or related height: [as needed]
+Minimal request, screenshots or redacted logs: [as needed]
+```
+
+## Additional notes
+
+- **Transaction or query issues**: name the endpoint and network you used.
+- **Node issues**: state the node version and sync status.
+- **Mining issues**: include the `atveno-miner` version, the mining endpoint you used and the `/status` output (see [Status, Metrics & Logs](/en/nodes/connection/status)).
+- **Attachments**: keep the context needed for diagnosis, and remove private keys, recovery phrases, access tokens and other sensitive data.

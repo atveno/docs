@@ -1,0 +1,20 @@
+{
+  "title": "學習",
+  "description": "協議如何運作：共識、TensynHash、獎勵與確認",
+  "root": true,
+  "pages": [
+    "---入門---",
+    "index",
+    "---共識機制---",
+    "tensynhash",
+    "consensus",
+    "finality",
+    "---經濟---",
+    "economics",
+    "rewards",
+    "---驗證---",
+    "light",
+    "---資源---",
+    "glossary"
+  ]
+}

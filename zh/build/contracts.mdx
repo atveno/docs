@@ -1,0 +1,74 @@
+---
+title: "編譯與部署合約"
+description: "在 Foundry、Hardhat 與 Remix 中把 EVM 目標設為 London，並部署、核對合約。"
+---
+
+Atveno 的合約須以 `london` 為 EVM 編譯目標。Solidity 0.8.20 起預設以 Shanghai 或更新的目標編譯，會產生 `PUSH0` 指令；這樣的合約在部署或執行到該指令時會以 `NotActivated` 中止，並耗盡該筆交易的 Gas。
+
+**每個專案都要明確設定 EVM 目標為 `london`**，編譯器版本則可以照常使用較新的版本。
+
+## 設定 London 編譯目標
+
+<Tabs items={["Foundry", "Hardhat", "Remix"]}>
+
+<Tab value="Foundry">
+
+```toml title="foundry.toml"
+[profile.default]
+evm_version = "london"
+```
+
+部署時帶上目標網路的 RPC 與 Chain ID（參數見[網路資訊](/zh/intro/network)）：
+
+```bash
+forge create src/Counter.sol:Counter \
+  --rpc-url "$ATVENO_RPC_URL" \
+  --chain-id "$ATVENO_CHAIN_ID" \
+  --private-key "$PRIVATE_KEY" \
+  --broadcast
+```
+
+</Tab>
+
+<Tab value="Hardhat">
+
+```js title="hardhat.config.js"
+module.exports = {
+  solidity: {
+    version: "0.8.24",
+    settings: { evmVersion: "london" },
+  },
+  networks: {
+    atveno: {
+      url: process.env.ATVENO_RPC_URL,
+      chainId: Number(process.env.ATVENO_CHAIN_ID),
+      accounts: [process.env.PRIVATE_KEY],
+    },
+  },
+};
+```
+
+</Tab>
+
+<Tab value="Remix">
+
+在 **Solidity Compiler** 面板的進階設定中，把 **EVM Version** 選為 `london` 後再編譯。完整的錢包連線與部署流程見[快速開始](/zh/build)。
+
+</Tab>
+
+</Tabs>
+
+## 檢查相依套件與預先編譯的產物
+
+- 依賴的函式庫、內嵌組合語言與第三方提供的預編位元組碼，也必須能在 `london` 目標下執行。只改編譯目標，不會讓依賴較新 EVM 功能的原始碼變得相容。
+- 使用 `transient`、`tstore`／`tload`、`mcopy` 的合約無法執行。
+- 需要 CREATE2 部署器或 Multicall3 時，見[無金鑰部署與 Multicall3](/zh/build/differences/keyless-deployments)。
+
+編譯後，在產物的 metadata 中確認實際使用的 `evmVersion` 是 `london`。
+
+## 部署後核對
+
+1. 用交易哈希查詢回執，確認 `status` 為 `0x1`，從 `contractAddress` 取得合約位址。
+2. 用 `eth_getCode` 確認該位址的程式碼不是空的。
+3. 依你的確認策略等待後續區塊，見[交易確認與鏈重組](/zh/learn/finality)。
+4. 保存原始碼、編譯器版本、完整編譯設定、ABI、合約位址與部署交易哈希。

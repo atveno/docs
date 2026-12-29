@@ -1,0 +1,45 @@
+---
+title: "讀取鏈上證明"
+description: "用 eth_getProof 與 Light 讀取方法驗證帳戶、儲存與交易包含關係。"
+---
+
+證明讓你不必信任回答查詢的節點：只要有一個可信的區塊頭，就能用其中的根哈希驗證節點回傳的帳戶、儲存或交易資料。Atveno 提供兩種取得證明的方式：
+
+- 在全節點 RPC 呼叫 `eth_getProof`，取得帳戶與儲存證明，自行驗證。
+- 執行 Light 驗證端 `atveno-lightd`，由它向多個證明提供方取得證據、在本地驗證後回傳結果，也能驗證交易與回執的包含關係。
+
+## 帳戶與儲存證明：`eth_getProof`
+
+`eth_getProof` 依 [EIP-1186](https://eips.ethereum.org/EIPS/eip-1186) 回傳帳戶與儲存值，以及對應的 Merkle Patricia 證明。
+
+```bash
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"eth_getProof","params":["0x<帳戶位址>",["0x<儲存位置>"],"0x<區塊號>"]}'
+```
+
+| 回傳欄位 | 用途 |
+| --- | --- |
+| `accountProof` | 用該區塊頭的 `stateRoot` 驗證帳戶 |
+| `balance`、`nonce`、`codeHash`、`storageHash` | 帳戶狀態；`storageHash` 是驗證儲存證明的根 |
+| `storageProof[]` | 每個儲存位置的 `key`、`value` 與 `proof` |
+
+驗證步驟：
+
+1. 取得同一區塊的區塊頭，並確認它來自你信任的來源（自己的節點或 Light 驗證端）。
+2. 用區塊頭的 `stateRoot` 驗證 `accountProof`，得到帳戶的 `storageHash`。
+3. 用 `storageHash` 驗證每一個 `storageProof`。
+
+使用限制：
+
+- RPC 對每次查詢的儲存位置數設有上限，超過時回傳 `-32005`；上限將另行公佈於[網路資訊](/zh/intro/network)。
+- 公開 RPC 只為較近的區塊提供證明，目標區塊要用區塊號或 `latest` 指定；區塊太舊，或改用區塊哈希指定時，回傳 `-32005`。這個錯誤不代表歷史已被裁剪。
+- 查詢已裁剪的歷史狀態時回傳 `4444`，見[節點角色與儲存模式](/zh/nodes/node-roles)。
+
+## 交易與回執的包含關係
+
+`eth_getProof` 不涵蓋交易與回執。需要證明某筆交易或回執確實包含在某個區塊時，使用 Light 驗證端的 `atveno_getTransactionProof` 與 `atveno_getReceiptProof`。這兩個方法需要明確的區塊與交易索引，回傳的是在本地驗證後的結果，見 [Light 讀取方法](/zh/reference/atveno-methods/light-methods)。
+
+## 不想自己驗證時
+
+Light 驗證端會替你完成上述步驟：它驗證區塊頭的工作量證明與累計難度，並要求至少兩個獨立提供方的證據一致。運作方式見 [Light 與鏈上證明](/zh/learn/light)，部署方式見 [Light 驗證端](/zh/nodes/light-daemon)。

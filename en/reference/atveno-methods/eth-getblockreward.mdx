@@ -1,0 +1,27 @@
+---
+title: "eth_getBlockReward"
+description: "Returns the reward a block on the canonical chain actually paid."
+---
+
+Reads the reward a block on the canonical chain actually paid. Available on the public RPC.
+
+```json
+{ "jsonrpc": "2.0", "id": 1, "method": "eth_getBlockReward", "params": ["0x<block hash>"] }
+```
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `version` | Integer | Version of the response format, currently `1` |
+| `blockHash` | 32-byte DATA | Block hash on the canonical chain |
+| `blockNumber` | QUANTITY | Block height |
+| `beneficiary` | 20-byte DATA | Block beneficiary |
+| `minerReward` | QUANTITY | Base reward plus ommer inclusion rewards, in wei, **excluding** transaction fees |
+| `uncles` | Array | In the same order as the block's ommers |
+| `uncles[].hash` | DATA | Hash of the included ommer |
+| `uncles[].number` | QUANTITY | Height of the included ommer |
+| `uncles[].beneficiary` | DATA | The ommer's beneficiary |
+| `uncles[].reward` | QUANTITY | The reward that ommer actually received, in wei |
+
+Unknown blocks, blocks whose body is unavailable, the genesis block and blocks not currently on the canonical chain return `null`.
+
+Priority fees have to be computed from the receipts of each transaction in the block; the base fee is burned and paid to nobody. Transactions in an ommer are not executed, so an ommer's beneficiary receives only `uncles[].reward`.

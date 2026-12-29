@@ -1,0 +1,22 @@
+---
+title: "簽名與提交"
+description: "在本地簽名、以 eth_sendRawTransaction 提交，以及常見錯誤。"
+---
+
+1. 在錢包或你控制的簽名器中，以正確的 Chain ID、nonce 與費用欄位簽名。
+2. 用 `eth_sendRawTransaction` 提交已簽名的交易，保存回傳的交易哈希。
+3. 用 `eth_getTransactionReceipt` 查詢回執，確認 `status`；再依確認策略等待，見[交易確認與鏈重組](/zh/learn/finality)。
+
+公開 RPC 不保管私鑰，也不代為簽名；支援的方法列在[開放的方法](/zh/reference/methods)。私鑰與助記詞只應存放在錢包或受控的簽名環境中。
+
+## 常見錯誤
+
+| 現象 | 優先檢查 |
+| --- | --- |
+| `invalid chain id` 或交易被拒 | 錢包或工具使用的 Chain ID 是否為本鏈 |
+| 不支援的交易類型 | 工具是否預設送出 blob 或 EIP-7702 交易 |
+| `nonce too low`／`nonce too high` | 帳戶目前的 nonce（`eth_getTransactionCount`）與待處理交易 |
+| 餘額不足 | 是否持有足夠的本鏈原生代幣支付 `gas × 單價` 與轉帳金額 |
+| 交易一直未入塊 | 優先費是否過低、`maxFeePerGas` 是否低於目前基礎費 |
+
+錯誤碼的完整說明見[錯誤碼](/zh/reference/errors)。

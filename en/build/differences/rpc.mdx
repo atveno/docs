@@ -1,0 +1,9 @@
+---
+title: "RPC Behavior"
+description: "The eth_call environment, supported methods, block tags and historical data."
+---
+
+- `eth_call`, `eth_estimateGas` and `eth_createAccessList` use the same execution environment as block execution, including the header difficulty and base fee.
+- Supported methods are listed in [Open Methods](/en/reference/methods). Sign transactions locally and submit them with `eth_sendRawTransaction`.
+- The `safe` and `finalized` tags are rejected; use `latest` or an explicit block number. See [Confirmations & Reorgs](/en/learn/finality).
+- Historical state on a PrunedFull node is limited by its retention; when data is missing, it reports history as unavailable rather than returning an empty result.

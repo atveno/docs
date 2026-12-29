@@ -1,0 +1,14 @@
+---
+title: "atveno_nodeStatus"
+description: "Whether the node is alive and its latest state is durably persisted."
+---
+
+Reports whether the node is alive and whether its latest state is durably and recoverably persisted. The public RPC does not serve this method; query a node you run yourself.
+
+| Field | Meaning |
+| --- | --- |
+| `live` | Whether the node process is running normally |
+| `durableReady` | Whether persistence is ready |
+| `durablePersistence` | Persistence state; `"ready"` when ready |
+
+An open port does not mean the node is ready. After a node starts or recovers, operators should wait until `live` is `true`, `durableReady` is `true` and `durablePersistence` is `"ready"` before admitting traffic. The full response format is to be announced.

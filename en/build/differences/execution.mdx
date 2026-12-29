@@ -1,0 +1,16 @@
+---
+title: "Execution Rules"
+description: "Unavailable opcodes, DIFFICULTY, SELFDESTRUCT, contract creation, precompiles and fee rules."
+---
+
+| Area | Atveno behavior |
+| --- | --- |
+| Unavailable opcodes | `PUSH0` (EIP-3855, Shanghai); from Cancun, `TLOAD`/`TSTORE` (EIP-1153), `MCOPY` (EIP-5656), `BLOBHASH` (EIP-4844) and `BLOBBASEFEE` (EIP-7516). Each halts with `NotActivated`; opcodes added after Cancun are not available either |
+| `DIFFICULTY` (`0x44`) | Returns the block's PoW difficulty. Solidity's `block.difficulty` and `block.prevrandao` both compile to this opcode; it is **not** a randomness source |
+| `BASEFEE`, `CHAINID`, `SELFBALANCE` | Available with their London semantics |
+| `SELFDESTRUCT` | Pre-EIP-6780 semantics: it deletes an existing contract's code and storage, not only a contract created in the same transaction |
+| Contract creation | EIP-3541 rejects code starting with `0xEF`; the EIP-170 runtime code limit (24,576 bytes) applies, and the transaction pool rejects transactions whose encoded size exceeds 128 KiB |
+| Precompiles | `0x01`–`0x09` (ecrecover through blake2f). `0x0a` (KZG point evaluation) and later addresses are ordinary empty accounts |
+| Fees | EIP-1559 base fee burned and priority fee to the block beneficiary; London gas schedule, including EIP-2929 access costs and EIP-3529 refunds |
+
+Contracts that rely on transient storage, `MCOPY` or EIP-7702 delegation cannot run on Atveno.

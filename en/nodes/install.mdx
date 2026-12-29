@@ -1,0 +1,57 @@
+---
+title: "Install & Run a Node"
+description: "Requirements, getting atvenod, configuration and startup, and checking sync status."
+---
+
+Prebuilt `atvenod` releases, checksums, the public source location and hardware requirements are to be announced.
+
+## Requirements
+
+Production deployments run on Linux x86-64 (amd64); use a binary built for that platform. Archive mode keeps the full history, so disk usage keeps growing; see [Node Roles & Storage Modes](/en/nodes/node-roles).
+
+## Build from source
+
+You need Rust 1.97.0 (selected by `rust-toolchain.toml` in the source), a C/C++ toolchain, CMake, pkg-config and libclang.
+
+```bash
+cargo build --release --locked -p atvenod -p atveno-lightd -p atveno-rpc-gateway
+```
+
+The binaries are in `target/release/`. For the miner, see [Using atveno-miner](/en/nodes/atveno-miner).
+
+## Configure and start
+
+`atvenod node` reads the TOML file given with `--config`; command-line options override the same settings in the file. Keep one file per role, such as `/etc/atveno/public-rpc.toml`, with the datadir under `/var/lib/atveno/<role>`.
+
+Check the configuration first with `--check-config`. It only validates the effective configuration; it does not start the node or write any files:
+
+```bash
+atvenod node --config /etc/atveno/public-rpc.toml --check-config
+atvenod node --config /etc/atveno/public-rpc.toml
+```
+
+Nodes on a permanent network must name their role with `--node-role`; for choosing a role and storage mode, see [Node Roles & Storage Modes](/en/nodes/node-roles).
+
+## Check that the node is ready
+
+An open port does not mean the node is ready. Before sending traffic to it, check in order that:
+
+1. [`atveno_nodeStatus`](/en/reference/atveno-methods/node-status) reports `live` as `true`, `durableReady` as `true` and `durablePersistence` as `"ready"`.
+2. `eth_syncing` returns `false` and `eth_blockNumber` keeps increasing.
+3. `net_peerCount` is greater than 0.
+
+`atvenod health check` runs all of these at once. With several `--rpc-url` values it also compares the nodes' head heights:
+
+```bash
+atvenod health check --rpc-url http://127.0.0.1:9545
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `--rpc-url` | Required, repeatable | Node RPC to check |
+| `--max-height-lag` | `2` | Blocks a node may lag behind |
+| `--min-peers` | `1` | Minimum peer count |
+| `--timeout-ms` | `3000` | Timeout per request in milliseconds |
+| `--json` | Off | Print the result as JSON |
+
+It exits with status 0 when healthy and non-zero otherwise, so deployment scripts can use it directly. For ongoing monitoring, see [Monitoring & Upgrades](/en/nodes/monitoring).

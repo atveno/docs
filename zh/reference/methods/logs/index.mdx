@@ -1,0 +1,12 @@
+---
+title: "日誌與過濾器"
+description: "查詢日誌與建立、讀取過濾器的方法。"
+---
+
+| 方法 | 說明 |
+| --- | --- |
+| [`eth_getLogs`](/zh/reference/methods/logs/eth-getlogs) | 依位址、主題與區塊範圍查詢日誌 |
+| `eth_newFilter`、`eth_newBlockFilter`、`eth_newPendingTransactionFilter` | 建立過濾器 |
+| `eth_getFilterChanges`、`eth_getFilterLogs`、`eth_uninstallFilter` | 讀取或移除過濾器 |
+
+HTTP 過濾器可能因連線切換或逾時而失效；找不到過濾器時請重新建立。

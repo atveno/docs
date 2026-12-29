@@ -1,0 +1,24 @@
+---
+title: "Mining on NVIDIA GPUs"
+description: "Mine on every NVIDIA card or only some, and what the cards need."
+---
+
+The miner uses every card the driver reports. It needs an NVIDIA RTX 20 series (Turing) or newer card and driver 580 or newer; the CUDA Toolkit is not needed.
+
+To mine on some cards only, list their indexes with `--gpu-devices`:
+
+```bash
+./atveno-miner --pool-url <endpoint-url> --pool-login <wallet>.<worker> --gpu-devices 0,2
+```
+
+If the indexes do not match the order `nvidia-smi` lists, put `CUDA_DEVICE_ORDER=PCI_BUS_ID` before the command:
+
+```bash
+CUDA_DEVICE_ORDER=PCI_BUS_ID ./atveno-miner --pool-url <endpoint-url> --pool-login <wallet>.<worker> --gpu-devices 0,2
+```
+
+Each card searches its own nonce range, and the `ALL` row in the output is the sum over all cards. Every card must pass a reference self-test at startup; see [Self-tests & Local Verification](/en/nodes/atveno-miner/self-test). To measure the selected cards without mining, add `--benchmark-gpu`.
+
+## Power and temperature
+
+The output shows each card's temperature, fan speed and power draw. A card held at its power limit is normal while mining. A card slowed down by heat, or above its temperature limit, needs better cooling.

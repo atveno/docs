@@ -1,0 +1,49 @@
+---
+title: "eth_getTransactionReceipt"
+description: "Returns the receipt of an included transaction."
+---
+
+Returns the receipt for a transaction hash: whether it succeeded, the gas it used and the logs it emitted.
+
+## Parameters
+
+<Params>
+  <Param name="transactionHash" type="DATA, 32 bytes" required>The transaction hash.</Param>
+</Params>
+
+## Returns
+
+<Params>
+  <Param name="result" type="Object | null">The receipt object, or `null` when the transaction is not included yet or unknown. The example shows common fields only.</Param>
+</Params>
+
+## Example
+
+```bash tab="Request"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_getTransactionReceipt", "params": ["0x<transaction hash>"]}'
+```
+
+```json tab="Response"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "transactionHash": "0x<transaction hash>",
+    "blockNumber": "0x<block number>",
+    "blockHash": "0x<block hash>",
+    "status": "0x1",
+    "gasUsed": "0x<gas used>",
+    "effectiveGasPrice": "0x<effective gas price>",
+    "contractAddress": null,
+    "logs": [],
+    "type": "0x2"
+  }
+}
+```
+
+## Notes
+
+- `status` `0x1` means the execution succeeded and `0x0` that it failed (the transaction is still included and still pays fees). For a deployment, `contractAddress` is the new contract's address.
+- The receipt's block can be replaced in a reorg, changing or removing the receipt. Treat it as final only after enough confirmations; see [Confirmations & Reorgs](/en/learn/finality).

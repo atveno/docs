@@ -1,0 +1,45 @@
+---
+title: "挖礦概覽"
+description: "Atveno 的挖礦如何運作：TensynHash、礦工、挖礦入口與節點之間的關係，支援的硬體，以及開始前需要準備什麼。"
+---
+
+在 Atveno 挖礦，就是以 [TensynHash](/zh/learn/tensynhash) 演算法搜尋 PoDW 工作。礦工用 NVIDIA GPU 或 CPU 搜尋滿足目標的解並提交到挖礦入口，由入口組成區塊送上鏈。
+
+<Diagram>
+  <DiagramNode sub="atveno-miner">GPU 或 CPU 挖礦</DiagramNode>
+  <DiagramArrow />
+  <DiagramNode sub="stratum">挖礦入口</DiagramNode>
+  <DiagramArrow both label="取得工作、提交區塊" />
+  <DiagramNode accent>Atveno 節點</DiagramNode>
+  <DiagramArrow />
+  <DiagramNode>區塊鏈</DiagramNode>
+</Diagram>
+
+## 礦工、挖礦入口與節點
+
+- **礦工**（`atveno-miner`）從挖礦入口取得工作，搜尋解並提交**份額（share）**。份額只需達到入口設定的份額難度，用來衡量礦工的算力貢獻。
+- **挖礦入口**接收份額；當某個份額同時達到全網難度時，就用它組成區塊。
+- **節點**驗證完整區塊（工作證明、區塊頭、執行結果），有效區塊才會進入鏈上。
+
+區塊獎勵發給區塊頭中的受益位址，詳見[區塊獎勵與手續費](/zh/learn/rewards)。
+
+## 支援的硬體
+
+<Cards>
+  <Card icon={<Gpu />} title="NVIDIA GPU">RTX 20 系列或更新，驅動程式 580 或更新。預設使用所有卡；啟動時每張卡都要通過參考自我檢查。</Card>
+  <Card icon={<Cpu />} title="CPU">任何 x86-64 處理器（Intel 或 AMD，啟動礦工時加上 `--cpu`），或 Apple 晶片的 Mac。不需要顯示卡。</Card>
+</Cards>
+
+礦工可在 Linux x86-64（Ubuntu 22.04 或更新）與 Apple 晶片的 Mac（M1 或更新）上執行；Windows 請透過 WSL 2，見[在 Windows 上挖礦](/zh/nodes/atveno-miner/windows)。各型號顯示卡的參考算力待公佈。
+
+## 開始之前
+
+<Cards>
+  <Card icon={<Wallet />} title="錢包位址">一個你控制的 EVM 格式位址（`0x` 加 40 位十六進位）；大小寫混合時須符合 EIP-55 檢查碼。</Card>
+  <Card icon={<Network />} title="挖礦入口">`stratum+tcp://主機:連接埠` 格式的入口位址，見[挖礦連線](/zh/nodes/connection)。</Card>
+  <Card icon={<Download />} title="atveno-miner" href="/zh/nodes/atveno-miner">預先建置的 Linux 與 Mac 執行檔發佈在 GitHub。</Card>
+</Cards>
+
+<Callout title="參與測試">
+  [算力先鋒計畫](/zh/nodes/compute-pioneer)是以 NVIDIA GPU 參與網路的先導測試，經申請參與。
+</Callout>

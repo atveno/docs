@@ -1,0 +1,59 @@
+---
+title: "監控與升級"
+description: "節點與礦工的健康檢查、指標與日誌，以及在約定高度進行 TensynHash 升級。"
+---
+
+## 健康檢查
+
+- [`atveno_nodeStatus`](/zh/reference/atveno-methods/node-status)：節點是否存活，以及最新狀態是否已持久化就緒。
+- `atvenod health check`：一次檢查鏈頭、同步、對等節點與持久化狀態，也能比較多個節點的高度，用法見[安裝與啟動節點](/zh/nodes/install#確認節點已就緒)。
+
+## 指標
+
+各程式都以 Prometheus 文字格式在 `GET /metrics` 提供指標。指標介面只能監聽回送或私有網路，節點會拒絕公開位址；讓 Prometheus 主動抓取，不要經由公開 RPC 閘道暴露。
+
+| 程式 | 開啟方式 | 指標前綴 |
+| --- | --- | --- |
+| `atvenod` | `--metrics <位址:連接埠>` | 以 `/metrics` 的實際輸出為準 |
+| `atveno-miner` | `--status-bind <位址:連接埠>`，另提供 `/status` JSON | 見[狀態、指標與日誌](/zh/nodes/connection/status) |
+| `atveno-lightd` | 設定檔的 `metrics_addr` | `atveno_lightd_` |
+
+節點常用的指標涵蓋以下項目，實際名稱以 `/metrics` 的輸出為準：
+
+| 項目 | 用途 |
+| --- | --- |
+| 規範鏈頭高度 | 確認節點跟上最新區塊 |
+| 鏈頭未變化的時間 | 發現停止出塊或停止同步 |
+| 同步落後的區塊數 | 判斷同步進度；未知時為 NaN |
+| 鏈重組次數與深度 | 觀察重組是否異常 |
+| 已連線的對等節點數 | 依進出方向區分 |
+| 持久化就緒狀態 | 與 `atveno_nodeStatus.durableReady` 同源 |
+| 被判定無效的區塊數 | 發現異常區塊 |
+
+計數器會在程式重新啟動時歸零；NaN 代表無法取得，不代表 0。
+
+## 日誌
+
+`atvenod node` 支援：
+
+| 參數 | 值 |
+| --- | --- |
+| `--log-level` | `error`、`warn`、`info`（預設）、`debug`、`trace` |
+| `--log-format` | `terminal`、`json`、`compact` |
+| `--log-filter` | 依模組設定的過濾條件，例如 `atveno::sync=debug` |
+
+`atvenod node` 不接受 `RUST_LOG` 環境變數，避免正式環境的過濾條件被繞過；請改用 `--log-filter`。日誌時間戳記使用伺服器時區並附 UTC 位移，可用 `TZ` 指定。
+
+`atveno-miner` 只支援 `--log-format`：`terminal`（預設）使用本地時間，`json` 與 `compact` 使用 UTC。
+
+## TensynHash 升級
+
+TensynHash 的參數可以在約定的高度 N 升級，不需要新的 Chain ID、創世區塊或資料目錄。
+
+- **不變的**：Chain ID、創世哈希、政策哈希、既有的資料目錄與快照，以及 N 以前的所有區塊。
+- **改變的**：N 開始的工作量證明規則、區塊 N 的難度，以及挖礦入口與礦工在 N 以後收到的工作。
+- **必須升級的角色**：所有節點、挖礦入口、礦工、Light 驗證端與證明提供方都要在 N 之前換上支援該排程的版本。不支援此升級的舊版本會在 N 拒絕新區塊，並被已升級的節點拒絕連線；升級後不能降級。
+
+接近升級時，關注兩項指標：距離下一個升級高度的區塊數，以及在升級高度會被拒絕的對等節點數。
+
+目前沒有排定任何升級。升級高度與對應版本會事先公佈。

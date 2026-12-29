@@ -1,0 +1,40 @@
+---
+title: "eth_getTransactionCount"
+description: "Returns an account's nonce (number of transactions sent)."
+---
+
+Returns the number of transactions the account has sent in the state at the given block, which is the nonce its next transaction should use.
+
+## Parameters
+
+<Params>
+  <Param name="address" type="DATA, 20 bytes" required>The account to query.</Param>
+  <Param name="block" type="QUANTITY | TAG" required>A block number (hex), or `latest`, `earliest` or `pending`. `safe` and `finalized` are rejected (`-39001`); see [Block selectors](/en/reference#block-selectors).</Param>
+</Params>
+
+## Returns
+
+<Params>
+  <Param name="result" type="QUANTITY">The transaction count (nonce).</Param>
+</Params>
+
+## Example
+
+```bash tab="Request"
+curl -s -X POST "$ATVENO_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc": "2.0", "id": 1, "method": "eth_getTransactionCount", "params": ["0x<address>", "pending"]}'
+```
+
+```json tab="Response"
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": "0x<nonce>"
+}
+```
+
+## Notes
+
+- Use `pending` when preparing the next transaction: it counts transactions still in the node's transaction pool; `latest` counts only included ones.
+- `pending` is the node's current pending view and can differ between nodes.

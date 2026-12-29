@@ -1,0 +1,50 @@
+---
+title: "Data Structures"
+description: "RPC encoding conventions and common block, transaction and receipt fields."
+---
+
+## Encoding conventions
+
+| Data type | Representation | Reading requirements |
+| --- | --- | --- |
+| `Quantity` | Shortest hexadecimal integer with a `0x` prefix; zero is `0x0` | No meaningless leading zeros; handle large integers with exact integer types |
+| `Data` | Byte string with a `0x` prefix and two hex characters per byte | Preserve the byte length; an empty byte string is `0x` |
+| Address | Hexadecimal form of a 20-byte address | Check it together with the target network and what it is used for |
+| Hashes and root commitments | Hexadecimal form of the corresponding 32-byte value | Distinguish transaction hashes, block hashes, state roots and so on by field meaning |
+
+For the general JSON-RPC hex conventions, see [Ethereum JSON-RPC hex value encoding](https://ethereum.org/developers/docs/apis/json-rpc/#hex-value-encoding). Local configuration files, CLI arguments and custom proof structures may use different types; do not apply RPC field encoding to them directly.
+
+## Block fields
+
+The table describes common fields of an included block; the full object also contains transactions, ommers and other related information.
+
+| Field | Meaning |
+| --- | --- |
+| `number`, `hash`, `parentHash` | Block height, block identity and parent block reference |
+| `stateRoot` | Account state root after executing the block |
+| `transactionsRoot` | Root of the block's transaction trie |
+| `receiptsRoot` | Root of the block's receipt trie |
+| `sha3Uncles` | Commitment to the ommer list |
+| `miner` | The single beneficiary address in the block header; not the same as a worker name |
+| `difficulty` | The block's difficulty field, verified under the applicable protocol rules |
+| `totalDifficulty` | A cumulative value computed from verified ancestry; not the same as block height |
+| `nonce`, `mixHash` | Seal fields holding the PoDW work proof, interpreted by the TensynHash rules at that height; see [Header Binding](/en/learn/tensynhash/header-binding) |
+| `timestamp` | Block timestamp |
+| `gasLimit`, `gasUsed` | Block gas limit and actual gas used |
+| `baseFeePerGas` | EIP-1559 base fee |
+
+Responses distinguish included, pending and ommer blocks. For example, a pending block's `hash`, `miner`, `nonce` and `totalDifficulty` can be `null`, and ommer responses carry no `totalDifficulty`. Treat these fields as possibly missing instead of filling in zeros or computed totals.
+
+## Transactions and receipts
+
+| Object | Common fields | Notes |
+| --- | --- | --- |
+| Transaction identity and location | `hash`, `blockHash`, `blockNumber`, `transactionIndex` | Location fields may be empty for pending transactions |
+| Call content | `from`, `to`, `value`, `input`, `nonce` | An empty `to` can indicate contract creation; interpret by transaction type |
+| Transaction type and signature | `type`, `chainId`, `v`, `r`, `s` | See [Transaction Types](/en/build/transactions) for supported types; signatures must still pass the relevant checks |
+| Gas and fees | `gas`, `gasPrice`, `maxFeePerGas`, `maxPriorityFeePerGas` | Dynamic fee fields appear by transaction type; distinguish gas amount, fee bid and actual execution cost |
+| Access list | `accessList` | Lists accessed addresses and storage positions in the relevant transaction types |
+| Receipt execution result | `status`, `gasUsed`, `cumulativeGasUsed`, `effectiveGasPrice` | `status` `0x1` means that execution succeeded, `0x0` means it failed |
+| Contract creation and logs | `contractAddress`, `logs`, `logsBloom` | Trust the contract address only if the receipt succeeded; see [Events & Reorg Handling](/en/build/events) for logs |
+
+A receipt query returning `null` only means the current service did not return that receipt; on its own it does not tell you the transaction failed, was permanently dropped or was never submitted.

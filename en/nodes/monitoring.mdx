@@ -1,0 +1,59 @@
+---
+title: "Monitoring & Upgrades"
+description: "Health checks, metrics and logs for nodes and miners, and TensynHash upgrades at a committed height."
+---
+
+## Health checks
+
+- [`atveno_nodeStatus`](/en/reference/atveno-methods/node-status): whether the node is alive and its latest state is durably persisted.
+- `atvenod health check`: checks head, sync, peers and persistence in one go and can compare the heights of several nodes; see [Install & Run a Node](/en/nodes/install#check-that-the-node-is-ready).
+
+## Metrics
+
+Each program serves Prometheus text metrics at `GET /metrics`. Metrics listeners may only bind loopback or private addresses, and the node rejects public ones. Let Prometheus pull from them; never expose them through the public RPC gateway.
+
+| Program | How to enable | Metric prefix |
+| --- | --- | --- |
+| `atvenod` | `--metrics <address:port>` | As listed by `/metrics` |
+| `atveno-miner` | `--status-bind <address:port>`, which also serves `/status` JSON | See [Status, Metrics & Logs](/en/nodes/connection/status) |
+| `atveno-lightd` | `metrics_addr` in its configuration | `atveno_lightd_` |
+
+Commonly used node metrics cover the following; the exact names are as listed by `/metrics`:
+
+| Item | Use |
+| --- | --- |
+| Canonical head height | Check the node keeps up with the latest block |
+| Time since the head last changed | Spot stalled block production or sync |
+| Blocks behind while syncing | Track sync progress; NaN when unknown |
+| Reorg count and depth | Watch for unusual reorgs |
+| Connected peers | By direction |
+| Durable readiness | From the same source as `atveno_nodeStatus.durableReady` |
+| Blocks found invalid | Spot abnormal blocks |
+
+Counters reset when the process restarts; NaN means unavailable, not 0.
+
+## Logs
+
+`atvenod node` accepts:
+
+| Option | Values |
+| --- | --- |
+| `--log-level` | `error`, `warn`, `info` (default), `debug`, `trace` |
+| `--log-format` | `terminal`, `json`, `compact` |
+| `--log-filter` | A per-module filter, e.g. `atveno::sync=debug` |
+
+`atvenod node` refuses the `RUST_LOG` environment variable so production filters cannot be changed out of band; use `--log-filter` instead. Log timestamps use the server's time zone with a UTC offset, which you can set with `TZ`.
+
+`atveno-miner` takes only `--log-format`: `terminal` (the default) uses local time, while `json` and `compact` use UTC.
+
+## TensynHash upgrades
+
+TensynHash parameters can be upgraded at a committed height N without a new Chain ID, genesis block or datadir.
+
+- **Unchanged**: the Chain ID, genesis hash, policy hash, existing datadirs and snapshots, and every block below N.
+- **Changed**: the proof-of-work rule from N on, the difficulty of block N, and the work mining endpoints and miners receive from N on.
+- **Who must upgrade**: every node, mining endpoint, miner, Light verifier and proof provider must run a version that knows the schedule before N. Software that does not know the upgrade rejects block N and is refused by upgraded peers; there is no downgrade after the upgrade.
+
+As an upgrade approaches, watch the metrics for blocks remaining until the next upgrade height and for peers that will be rejected at that height.
+
+No upgrade is scheduled at present. Upgrade heights and the matching releases will be announced in advance.

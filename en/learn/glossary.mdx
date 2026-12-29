@@ -1,0 +1,48 @@
+---
+title: "Glossary"
+description: "Core terms used across the Atveno documentation."
+---
+
+| Term | Meaning |
+| --- | --- |
+| Atveno | An independent public blockchain and its node client; its consensus is PoDW with the TensynHash work algorithm, and the execution layer is compatible with the EVM and the standard JSON-RPC |
+| Chain Specification | The configuration and protocol constraints that define chain identity, consensus, activation and economic rules |
+| Chain ID | The chain identifier used in the transaction signing domain and for checking network configuration; full network identity also requires checking the genesis block and chain policy |
+| Genesis | A chain's first block and the basis of its initial state |
+| PoW | Proof of work: miners search for work that meets protocol conditions, and full nodes verify it independently |
+| PoDW | Proof of Dyadic Work, Atveno's proof-of-work consensus; "Dyadic" means two levels of work: a fixed A-hash gate and a V-hash target |
+| TensynHash | The work algorithm of PoDW; its activation height and parameters live in the chain specification, and every node recomputes the full work to verify it |
+| A-hash, T-bridge, V-hash | The three stages of TensynHash: A-hash filters candidates, T-bridge runs integer convolution, QM5 feedback and memory updates, and V-hash produces the final hash compared with the difficulty target |
+| AI Work | Fixed computation inside TensynHash (convolution, gated memory updates, retrieval); part of consensus work, not model inference for users |
+| QM5 | A five-qubit circuit inside T-bridge, simulated with integer arithmetic on classical hardware; what "quantum-friendly" refers to |
+| Era and upgrade height | TensynHash rules are split by height; blocks from upgrade height N use the new era's parameters, while blocks below N keep the old rules forever |
+| Proof | Data that lets a verifier check a specific claim, such as an account's state or a transaction's inclusion, against a block header |
+| Commitment | A value, such as a hash or a trie root, that binds data so it can be checked later |
+| State | Data determined by chain rules, such as account balances, nonces, contract code and storage |
+| State Root | The header's cryptographic commitment to on-chain state, usable as the basis for checking state proofs |
+| Application | A system that implements business logic using transactions, contracts and services |
+| EVM | The virtual machine environment that executes compatible transactions and smart contracts |
+| Gas | The unit that measures transaction execution resources and feeds into fee calculation |
+| Nonce | A sequence number, such as an account's transaction count; the account nonce and the PoW search nonce mean different things |
+| Transaction | A transfer, deployment or call request signed by an account and processed by chain rules |
+| Receipt | The record of a transaction's execution result, including status, gas used and logs |
+| Canonical Chain | The valid branch chosen by verified accumulated difficulty |
+| Accumulated Difficulty (TD) | The total difficulty summed from verified ancestors under consensus rules, used for fork choice |
+| Difficulty | The consensus parameter that sets the V-hash target (T_v) and verification rules |
+| Ommer (uncle) | A valid block that did not make the canonical chain but is included by a later block; both the including block and the ommer's beneficiary can earn ommer-related rewards |
+| Reorg | The canonical chain switching to another valid branch |
+| Confirmation | How confirmed a transaction is, measured by its canonical block and the blocks after it; each application decides how many it needs |
+| Finality | The property that a result will no longer change under agreed conditions; Atveno has no deterministic finality: confirmation is probabilistic |
+| Settlement | Determining and completing fees, rewards, payments or delivery under protocol or business rules |
+| Full Node | A node that executes and verifies blocks and the resulting state changes according to chain rules |
+| Archive | The full node storage mode that keeps complete history, within the limits of its configuration |
+| PrunedFull | The full node storage mode that executes and verifies blocks while pruning eligible older history by policy |
+| Light | A separate lightweight verifying client that checks block headers and supported proofs locally; it neither mines nor executes arbitrary EVM calls |
+| Proof Provider | A service supplying supported on-chain evidence; what it can answer depends on retained data and service capability |
+| Reward Recipient | An address eligible under chain rules to be the single beneficiary in a block header |
+| Share | Proof of work a miner submits to its mining endpoint that meets the share difficulty, used to measure hashrate; a share does not necessarily meet the block difficulty |
+| gwei | 10⁹ wei, commonly used for gas prices |
+| Base Fee | The part of the fee set per block under EIP-1559 that every transaction pays and that is burned |
+| Priority Fee | The tip a transaction pays on top, which goes to the block beneficiary |
+| Beneficiary | The single address in a block header that receives the block reward and priority fees |
+| Policy Hash | A hash computed from chain policy such as the Chain ID and economic parameters; part of chain identity, published and checked separately from the genesis hash |

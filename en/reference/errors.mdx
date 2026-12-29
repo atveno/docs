@@ -1,0 +1,44 @@
+---
+title: "Error Codes"
+description: "Standard JSON-RPC errors, Atveno implementation-specific codes, and how to handle errors layer by layer."
+---
+
+## Standard JSON-RPC errors
+
+| Code | Meaning | Check first |
+| --- | --- | --- |
+| `-32700` | JSON parse error | Whether the request is valid JSON |
+| `-32600` | Invalid request object | The JSON-RPC envelope, fields and batch structure |
+| `-32601` | Method not found or unavailable | Method name, transport, and whether the method is listed in [Open Methods](/en/reference/methods) |
+| `-32602` | Invalid parameters | Parameter count, types, encoding and values |
+| `-32603` | Internal error | Investigate with the service status and error context |
+
+These are the general error categories from the [JSON-RPC 2.0 specification](https://www.jsonrpc.org/specification). Specific interfaces may also return implementation-defined errors; keep the actual `code`, `message` and `data`.
+
+## Implementation-specific errors
+
+| Source | Code | Meaning |
+| --- | --- | --- |
+| Node history queries | `4444` | `pruned history unavailable`: the history is explicitly reported as pruned and unavailable |
+| Block selectors | `-39001` | Unsupported block tag: `safe`, `finalized` |
+| Node evidence service | `-32001` | The requested canonical block or transaction is unavailable or not found |
+| Node evidence service | `-32002` | `historical state is unavailable`: the required historical state or block data is unavailable |
+| Node evidence service | `-32005` | The response exceeds evidence resource limits |
+| Public RPC | `-32005` | The request exceeds a resource cap (for example the log block range or the gas parameter) |
+
+The same code can mean different things in different services, as the two `-32005` rows show. An oversized request body or batch may return `-32600`. A lookup by hash that returns `null` does not by itself mean the history was pruned. Codes and messages can change between releases, so check them against the client and service version you use.
+
+## Handling errors by layer
+
+| Symptom or category | Meaning and handling |
+| --- | --- |
+| HTTP, TLS or connection errors | Check the address, access conditions and service status first; there may be no JSON-RPC error body |
+| Method rejected | Check that the method is listed in [Open Methods](/en/reference/methods); subscriptions need WebSocket |
+| Unsupported block tag | Use a supported block selector; never fabricate `safe` or `finalized` results |
+| Historical data unavailable | Use a service that retains the data; do not treat it as "target does not exist" |
+| Transaction submission rejected | Check the signature, Chain ID, type, nonce, balance, fees and the node's acceptance conditions |
+| Contract execution failed | Distinguish simulated call errors from included failed receipts, and decode any available revert data with the ABI |
+| Invalid proof or insufficient evidence | Do not mark it verified; check the root, block, subject, encoding and service scope |
+| Rate limiting or resource limits | Narrow the request or retry according to the actual service terms, and avoid blindly resending write operations |
+
+HTTP status codes, JSON-RPC error codes, custom contract errors and receipt `status` belong to different layers; handle each one at its own layer.

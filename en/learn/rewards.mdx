@@ -1,0 +1,35 @@
+---
+title: "Block Rewards & Fees"
+description: "What a block pays out, who receives it, and how to look up the reward a block actually paid."
+---
+
+Rewards are credited to account balances during block execution, so they are reflected in the state root, and locally mined and network-imported blocks must produce identical results. Reward amounts and issuance will be published with the network parameters; see [Economic Model](/en/learn/economics).
+
+## What a block pays out
+
+| Income | Paid to | Notes |
+| --- | --- | --- |
+| Base reward | The block beneficiary (`miner` field) | Amount set in the chain specification |
+| Ommer inclusion reward | The block beneficiary | Paid for each ommer included |
+| Ommer reward | The ommer's beneficiary | The reward for an included ommer |
+| Priority fees | The block beneficiary | Tips paid by the block's transactions |
+| Base fee | Nobody; it is burned | Burned under EIP-1559 |
+
+Transactions in an ommer are not executed, so an ommer's beneficiary receives only the ommer reward, not those transactions' fees.
+
+## Looking up the reward a block actually paid
+
+Use the Atveno method `eth_getBlockReward` to read the reward a block on the canonical chain actually paid:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "eth_getBlockReward",
+  "params": ["0x<block hash>"]
+}
+```
+
+`minerReward` in the response is the block beneficiary's base reward plus ommer inclusion rewards (in wei, excluding fees), and `uncles` lists each included ommer's beneficiary and the reward it received. Unknown blocks, the genesis block and blocks not on the canonical chain return `null`. See [Atveno Methods](/en/reference/atveno-methods/eth-getblockreward) for all fields.
+
+Priority fees have to be computed from the receipts of each transaction in the block and are not included in `minerReward`.

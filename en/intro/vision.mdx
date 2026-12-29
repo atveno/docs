@@ -1,0 +1,44 @@
+---
+title: "Vision & Roadmap"
+description: "Atveno's vision of verifiable intelligence, what is implemented and what is planned, and the stages from development to the public Testnet and Mainnet."
+---
+
+## Vision
+
+Atveno is building open infrastructure for **verifiable intelligence**: a network that connects intelligence demand, defined Work, verification and coordination under explicit rules. It is a protocol, not a single AI product.
+
+The vision rests on three ideas:
+
+- **Open participation**: participation is not limited to one closed operator.
+- **Checkable claims**: claims resolve to explicit definitions and checks.
+- **Shared rules**: shared rules connect accepted results to network state.
+
+## Implemented today and planned
+
+| Capability | Status |
+| --- | --- |
+| TensynHash block production and verification | Implemented |
+| EVM-compatible execution layer and standard JSON-RPC | Implemented |
+| Light verifier: local verification of headers and account, storage, transaction and receipt proofs | Implemented |
+| Mining on NVIDIA GPUs or CPUs | Implemented |
+| AI Work inside TensynHash | Implemented |
+| QM5 five-qubit circuit simulation inside TensynHash | Implemented |
+| Application-level AI services (task registration, execution, result acceptance, delivery, settlement) | Planned |
+
+The definitions, interfaces and parameters of application-level AI services will be published when they are ready.
+
+### How TensynHash relates to AI computation
+
+AI Work is the AI-related computation inside [TensynHash](/en/learn/tensynhash): convolution, gated memory updates and retrieval borrowed from the KDA linear-attention model (Kimi Linear). QM5 feeds into the same computation.
+
+AI Work is fixed protocol computation. Its parameters come from hashes and are never trained, and every node recomputes it. It runs no one's model and earns no separate reward. Application-level AI services are a separate, planned path.
+
+## Roadmap
+
+| Stage | Scope | Status |
+| --- | --- | --- |
+| Development & testing | Development and testing of the protocol and clients; the whitepaper, these docs and `atveno-miner` published | Completed |
+| Public Testnet | Open testing with miners, node operators and developers | In progress |
+| Mainnet | Launch after the public Testnet | Planned |
+
+[Compute Pioneers](/en/nodes/compute-pioneer) is a pilot program for mining on the network with NVIDIA GPUs; participation is by application on the [Atveno website](https://atveno.ai/pioneer/apply).

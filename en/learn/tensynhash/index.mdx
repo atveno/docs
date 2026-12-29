@@ -1,0 +1,8 @@
+---
+title: "TensynHash Overview"
+description: "TensynHash's three-stage structure (A-hash, T-bridge, V-hash), its two targets, how it binds to the block header, and how it upgrades by height."
+---
+
+TensynHash is the work algorithm of PoDW, Atveno's consensus mechanism. It places a deterministic bridge layer, T-bridge, between two hash stages, bringing convolution, QM5 five-qubit circuit feedback and KDA-style gated memory updates and queries into the work path.
+
+T-bridge uses explicitly specified integer arithmetic throughout, with no floating point: the initial matrix, convolution kernel, queries and keys are INT8, and states and intermediate results are signed INT32 fixed-point numbers (Q8, with the retrieval result z in Q18). QM5 is simulated exactly with integer operations too.

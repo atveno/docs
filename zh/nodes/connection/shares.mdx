@@ -1,0 +1,20 @@
+---
+title: "工作與份額"
+description: "礦工如何接收工作、提交份額，以及份額被拒的原因。"
+---
+
+- **接收工作**：入口送來新工作時，礦工會立即切換。
+- **份額目標**：每份工作帶有自己的份額難度與 A 門檻，找到份額不會中斷搜尋。
+- **提交**：每個份額都先經 CPU 驗證再送出；送出後 5 秒內沒有回應的會計為未確認，不會重送。
+
+## 被拒的份額
+
+| 拒絕原因 | 類型 | 說明 |
+| --- | --- | --- |
+| `stale` | 過時 | 工作已經更新；剛換新工作時出現少量屬於正常 |
+| `rate_limited`、`busy`、`job_source_unavailable`、`no_extranonce_available`、`pool_error` | 入口暫時無法處理 | 不是礦工的問題；這個份額會被放棄，連線照常維持 |
+| `unauthorized` | 登入失效 | 入口不再接受這次登入，見[排錯](/zh/nodes/connection/troubleshooting) |
+| `nonce_v_constraint`、`a_hash_above_target` | 錯誤 | 礦工與入口預期的版本不同，請下載最新的發佈版 |
+| `low_difficulty`、`duplicate`、`extranonce_mismatch`、`malformed`、其他原因 | 錯誤 | 附上 `--version` 輸出[回報](/zh/participate/bug-reports) |
+
+`stale` 拒絕會計入輸出中的 `R`。

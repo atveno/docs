@@ -1,0 +1,37 @@
+---
+title: "Hashrate & Output"
+description: "How to read what the miner prints: the startup summary, event lines and the per-card table."
+---
+
+At startup the miner prints a summary: its version, the endpoint, your wallet and worker, one line per card ending in `self-test OK` (when mining on the CPU, the number of CPU threads instead), and the time zone of the timestamps. If any card fails its self-test, the miner does not start.
+
+After that, every line starts with the local time and a tag such as `[pool]`, `[share]` or `[gpu0]`:
+
+| Line | Meaning |
+| --- | --- |
+| `[pool]  connected to …` | Logged in to the mining endpoint |
+| `[pool]  new job  …  share diff …` | New work from the endpoint, with its id and share difficulty. Shown when the share difficulty changes, otherwise at most every 30 seconds |
+| `warning: …` or `error: …` | Something needs attention; see [Troubleshooting](/en/nodes/connection/troubleshooting) |
+
+Every 60 seconds the miner prints a table, for example:
+
+```text
+2026-12-02 12:01:00 ── uptime 0:01:00 ─ job 1a2 ─ share diff 316.5M ──
+ GPU  Hashrate     Temp  Fan  Power  Eff.        A / R / I
+ 0    828.4 MH/s   64C   40%  249W   3.33 MH/W   150 / 4 / 0
+ 1    823.9 MH/s   64C   40%  249W   3.31 MH/W   168 / 4 / 0
+ 2    812.7 MH/s   64C   40%  249W   3.26 MH/W   130 / 1 / 0
+ ALL  2.5 GH/s                747W   3.30 MH/W   448 / 9 / 0   (9 stale: a new job arrived first; normal)
+ Pool mining.example.com:3333  network good  rtt 38 ms  loss 0.0%  drops 0
+ GPU 0, 1, 2 held at their power limit (250 W)
+```
+
+| Column | Meaning |
+| --- | --- |
+| `Hashrate` | Each card's mining speed since the previous table |
+| `Temp`, `Fan`, `Power`, `Eff.` | Temperature, fan speed, power draw and hashrate per watt |
+| `A / R / I` | Shares accepted, rejected and invalid since start. A few stale rejections are normal: a new job arrived before the share |
+| `Pool` line | The network to the mining endpoint: `good`, `fair` or `poor`. `rtt` is the delay, `loss` the share of data that had to be sent again, and `drops` the lost connections since start; `-` means not measured. Through a proxy or an accelerator, it covers only the way to that |
+| Lines after `Pool` | A card held at its power limit is normal while mining; a card slowed down by heat or above its temperature limit needs better cooling |
+
+Right after start, `warning: dropping the oldest queued shares` may appear: the cards find more shares than the endpoint accepts until it raises your share difficulty. This stops by itself. The mining endpoint's statistics are the reference for your hashrate and shares.

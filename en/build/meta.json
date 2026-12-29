@@ -1,0 +1,17 @@
+{
+  "title": "Build",
+  "description": "Develop and deploy smart contracts on Atveno",
+  "root": true,
+  "pages": [
+    "---Get started---",
+    "index",
+    "ai",
+    "---EVM compatibility---",
+    "differences",
+    "transactions",
+    "---Smart contracts---",
+    "contracts",
+    "events",
+    "proofs"
+  ]
+}

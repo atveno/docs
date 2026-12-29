@@ -1,0 +1,10 @@
+---
+title: "Fork Choice"
+description: "How nodes choose the canonical chain among valid branches by verified accumulated difficulty."
+---
+
+Nodes accumulate difficulty (TD, total difficulty) from **verified ancestors** and use it to choose the canonical chain among valid branches. Heights or accumulated difficulty announced by peers only trigger sync; they cannot decide the local canonical chain directly.
+
+Accumulated difficulty is the sum of header difficulties along a branch; ommers are not counted.
+
+When another valid branch's accumulated difficulty overtakes the current branch, a reorg happens. For how applications should handle confirmations and reorgs, see [Confirmations & Reorgs](/en/learn/finality).

@@ -1,0 +1,14 @@
+---
+title: "共識：PoDW 與選鏈"
+description: "Atveno 如何在 PoDW 下出塊、驗證區塊並選擇規範鏈。"
+---
+
+Atveno 以 PoDW（Proof of Dyadic Work）達成共識，這是一種工作量證明機制。礦工為候選區塊搜尋滿足難度目標的解，全節點獨立驗證，並在有效分支中選擇累計難度最高的一條作為規範鏈。
+
+**Dyadic** 指兩層工作：固定的 A-hash 門檻，以及隨難度調整的 V-hash 目標，見[兩層目標](/zh/learn/tensynhash/targets)。候選只有通過或不通過，沒有評分。工作有效不代表區塊有效，見[區塊驗證](/zh/learn/consensus/block-validation)。
+
+## 工作演算法：TensynHash
+
+PoDW 的工作演算法是 TensynHash。鏈規範寫明 TensynHash 的啟用高度與參數，之後可在約定高度升級參數，見 [TensynHash 演算法](/zh/learn/tensynhash)。
+
+每個區塊頭與叔塊都依**自己的高度**選擇驗證規則，封印位元組本身不能選擇規則。啟用高度、參數與升級排程都寫在鏈規範中，不是節點設定；礦工也無法透過選擇軟體參數改變共識規則。公開測試網的這些數值將另行公佈。

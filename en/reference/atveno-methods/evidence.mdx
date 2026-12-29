@@ -1,0 +1,32 @@
+---
+title: "Node Evidence Protocol"
+description: "Request and response fields of atveno_getEvidence and the other evidence methods."
+---
+
+Full nodes also have a separate HTTP evidence interface enabled by configuration: `atveno_getCapabilities`, `atveno_getHead` and `atveno_getEvidence`. The evidence protocol version is `3`, and both sides must use the same version. These methods are not part of the public RPC.
+
+The request object of `atveno_getEvidence` contains `version` and `request`. Custom evidence structures use their own serialization rules; do not encode every number as a standard JSON-RPC `Quantity` string.
+
+| Request field | Meaning |
+| --- | --- |
+| `version` | Evidence protocol version, currently the integer `3` |
+| `request.kind` | `header`, `account`, `transaction` or `receipt` |
+| `request.block` | Locates the block by `hash` or `number`, expressed with `kind` / `value` |
+| `request.address`, `request.slots` | The address and array of storage positions in an account request |
+| `request.hash` | The transaction hash for a transaction or receipt request |
+
+The outer response contains `version`, `provider`, `chain` and `evidence`.
+
+| Response field | Meaning |
+| --- | --- |
+| `provider.stable_id`, `provider.operator_domain`, `provider.locality` | Provider identifier, operator domain and origin attributes; the identifier alone does not prove independent operation |
+| `chain.chain_id`, `chain.genesis_hash`, `chain.policy_hash` | The chain identity the evidence is bound to |
+| `evidence.hash`, `evidence.header` | The target block hash and full block header |
+| `evidence.advertised_total_difficulty` | An optional value advertised upstream; it cannot replace local verification and accumulation |
+| `evidence.proof.kind` | The corresponding `account`, `transaction` or `receipt` proof branch; header-only evidence can omit `proof` |
+| Account branch | `address`, a nullable `account`, `account_proof`, `storage_proof` |
+| Storage entry | `slot`, a nullable `value`, `proof` |
+| Transaction branch | `index`, `raw_transaction`, `proof` |
+| Receipt branch | `index`, `raw_receipt`, `proof`, `transaction`, where the last carries the transaction evidence at the same index |
+
+These fields are separate from the standard `accountProof` / `storageProof` fields; do not mix the two. Public evidence endpoints and the complete schema files are to be announced.

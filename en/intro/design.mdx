@@ -1,0 +1,64 @@
+---
+title: "Technical Design"
+description: "What Atveno defines itself: PoDW consensus and TensynHash, upgrades by height, chain identity, Light verification and the evidence protocol, and why the execution layer is EVM-compatible."
+---
+
+Atveno defines its own consensus (PoDW), work algorithm (TensynHash), upgrade mechanism, chain identity and Light verification; its execution layer is EVM-compatible so existing contracts, wallets and developer tools can be used once they are set up for Atveno. This page summarizes each of these designs, with links to the chapters that cover them in detail.
+
+<Diagram>
+  <DiagramGrid cols={3}>
+    <DiagramNode sub="A-hash → T-bridge → V-hash" accent>PoDW work (TensynHash)</DiagramNode>
+    <DiagramNode sub="policy hash" accent>Chain identity and specification</DiagramNode>
+    <DiagramNode sub="atveno-lightd" accent>Light verification and evidence</DiagramNode>
+  </DiagramGrid>
+  <DiagramArrow />
+  <DiagramNode sub="atvenod">Full nodes verify every block independently</DiagramNode>
+  <DiagramArrow />
+  <DiagramNode sub="standard JSON-RPC">EVM-compatible execution layer</DiagramNode>
+</Diagram>
+
+## PoDW and TensynHash
+
+PoDW (Proof of Dyadic Work) is Atveno's proof-of-work consensus. [TensynHash](/en/learn/tensynhash) is its work algorithm, built from three stages:
+
+| Stage | What it does |
+| --- | --- |
+| A-hash | Hashes an input derived from the block header with BLAKE3, then screens candidates against a fixed A gate |
+| T-bridge | Performs convolution, QM5 five-qubit circuit feedback, and a gated memory update and retrieval borrowed from the KDA (Kimi Linear) linear-attention model, all in integer arithmetic |
+| V-hash | Produces the final digest and compares it against the difficulty target |
+
+T-bridge uses integer arithmetic only, with no floating point. QM5 is a five-qubit circuit simulated on classical hardware; this is what "quantum-friendly" means.
+
+The parameters used in each stage are derived deterministically from hashes, so any node can recompute and verify them. For the planned application-level AI services, see [Vision & Roadmap](/en/intro/vision).
+
+- **Two-level targets**: the A gate is fixed and only screens candidates entering T-bridge; only the difficulty target follows network difficulty. These two levels are the "Dyadic" in PoDW. See [Two Targets](/en/learn/tensynhash/targets).
+- **Seal bound to the header**: the two nonces sit at fixed positions in the header and every padding byte must be zero; the input is computed from the whole header, so a block cannot change without redoing the work. See [Header Binding](/en/learn/tensynhash/header-binding).
+- **Full verification**: nodes recompute every hash and intermediate value locally and accept no intermediate result from the submitter; miners also check each solution against the reference implementation before sending it. See [Node Verification](/en/learn/tensynhash/verification).
+
+## Upgrades by height, with no chain reset
+
+TensynHash parameters are divided into **eras**: genesis commits era 0, and each upgrade starts a new era at a height committed in the chain specification. Blocks below that height keep the old rules forever, and the Chain ID and genesis hash stay the same, with no chain reset. See [Upgrades by Height](/en/learn/tensynhash/upgrades).
+
+## Chain identity is committed by the chain specification
+
+An Atveno chain's identity is fixed by its Chain ID, genesis hash and **policy hash**. The policy hash is computed from chain policy such as the Chain ID and economic parameters, and is published and checked separately from the genesis hash.
+
+Chain-defining parameters (the EVM rules, TensynHash activation height and parameters, minimum difficulty and rewards) live in the chain specification. Node runtime parameters only decide how a node runs, and no operator can rewrite the validity rules through its own settings.
+
+## Light verification: no single node to trust
+
+[`atveno-lightd`](/en/learn/light) does not sync the full chain and does not trust any single RPC:
+
+- Before starting, it checks the Chain ID, genesis hash and policy hash each proof provider declares.
+- It verifies the proof of work and accumulated difficulty of the full header chain itself and decides the canonical head on its own.
+- Every query needs matching answers from at least two independent providers, with proofs that verify locally.
+
+Proof providers are full nodes that serve headers and proofs.
+
+## Transactions are signed locally
+
+Transactions are always signed locally in your wallet or a signer you control before submission; the public RPC never holds keys or signs for you.
+
+## Why the execution layer is EVM-compatible
+
+The smart contract execution layer is compatible with the EVM and the standard JSON-RPC so that existing Solidity contracts, wallets and development frameworks can be reused. What to adjust for Atveno is listed in [EVM Compatibility](/en/build/differences).

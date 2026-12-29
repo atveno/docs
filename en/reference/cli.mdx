@@ -1,0 +1,56 @@
+---
+title: "CLI"
+description: "Commands and options for atvenod, atveno-miner, atveno-lightd and atveno-rpc-gateway."
+---
+
+Every program lists its full options with `--help` and shows its version and source commit with `--version`. This page covers the most commonly used ones. Of these programs, `atveno-miner` is published now; releases of the others are to be announced.
+
+## atvenod
+
+| Subcommand | Purpose |
+| --- | --- |
+| `node` | Run a full node |
+| `health check` | Check whether one or more nodes are ready; see [Install & Run a Node](/en/nodes/install#check-that-the-node-is-ready) |
+| `snapshot export`, `snapshot import` | Export (with the node stopped) and import datadir snapshots |
+| `snapshot physical-restore-check` | Check that a snapshot can be restored without writing the target |
+| `snapshot migrate-pruned` | Convert an Archive snapshot offline into a PrunedFull datadir |
+| `snapshot portable export`, `import`, `verify` | Export, import and verify portable snapshots |
+
+### Common `atvenod node` options
+
+| Option | Description |
+| --- | --- |
+| `--config <file>` | TOML configuration; command-line options override the same settings in it |
+| `--check-config` | Only validate the effective configuration; does not start the node or write files |
+| `--profile <profile>` | `development`, `test`, `core`, `sentry`, `public-rpc`, `bootnode`, `archive` |
+| `--chain <name or file>` | A built-in chain (such as `atveno-dev-tensynhash`) or a chain specification file |
+| `--datadir <dir>` | Data directory |
+| `--node-role <role>` | Required on permanent networks; see [Node Roles & Storage Modes](/en/nodes/node-roles) |
+| `--http.addr`, `--http.port` | HTTP RPC listener |
+| `--gateway-ws.addr`, `--gateway-ws.port` | WebSocket RPC listener (public-rpc only) |
+| `--p2p.addr`, `--p2p.port` | P2P listener |
+| `--discovery.addr`, `--discovery.port` | Discovery listener |
+| `--disable-auth-server` | Turn off the authenticated RPC interface; neither mining nor the RPC needs it, so turning it off is recommended |
+| `--storage.mode`, `--storage.retention-blocks`, `--storage.max-reorg-depth` | Storage mode and PrunedFull retention |
+| `--mining-rpc`, `--trusted-mining-rpc` | Open the mining interface (both required) |
+| `--miner.fee-recipient`, `--miner.gaslimit`, `--miner.extradata`, `--miner.min-tip` | Block template beneficiary, gas limit, extra data and minimum tip |
+| `--metrics <address:port>` | Prometheus metrics; loopback or private addresses only |
+| `--log-level`, `--log-format`, `--log-filter` | Logging; see [Monitoring & Upgrades](/en/nodes/monitoring#logs) |
+| `--isolated-development-network` | Use a temporary database and listen on loopback only; for development testing only |
+
+## atveno-miner
+
+The TensynHash miner for NVIDIA GPUs and CPUs, mining through a mining endpoint. Prebuilt binaries for Linux and Mac are on [GitHub Releases](https://github.com/atveno/atveno-miner/releases). See [Using atveno-miner](/en/nodes/atveno-miner) and [Mining Connection](/en/nodes/connection) for its options.
+
+## atveno-lightd
+
+| Option | Description |
+| --- | --- |
+| `--config <file>` | Configuration file, default `/etc/atveno/light.toml` |
+| `--check-config` | Only check the file and chain specification; does not contact providers or bind ports |
+
+Everything else is set in the configuration file; see [Light Daemon](/en/nodes/light-daemon).
+
+## atveno-rpc-gateway
+
+The public RPC gateway for operators who run public endpoints; it handles TLS, request admission and the method allowlist. For the methods it lets through and its limits, see [Open Methods](/en/reference/methods) and [Gateway Limits](/en/reference/limits).

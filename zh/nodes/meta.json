@@ -1,0 +1,18 @@
+{
+  "title": "節點與挖礦",
+  "description": "用 atveno-miner 挖礦與執行節點",
+  "root": true,
+  "pages": [
+    "---挖礦---",
+    "index",
+    "atveno-miner",
+    "connection",
+    "compute-pioneer",
+    "---節點---",
+    "node-roles",
+    "install",
+    "local-devnet",
+    "light-daemon",
+    "monitoring"
+  ]
+}

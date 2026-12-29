@@ -1,0 +1,16 @@
+---
+title: "開放的方法"
+description: "公開 RPC 支援的 JSON-RPC 方法，按用途分類。"
+---
+
+公開 RPC 支援以下各類 JSON-RPC 方法；WebSocket 端點另支援 `eth_subscribe` 與 `eth_unsubscribe`。各類方法列在本節的子頁中；常用方法另有獨立頁面，列出參數、回傳值與範例。
+
+<Cards>
+  <Card icon={<Network />} title="鏈與節點" href="/zh/reference/methods/chain">Chain ID、同步狀態與客戶端版本等方法。</Card>
+  <Card icon={<Blocks />} title="區塊" href="/zh/reference/methods/blocks">查詢區塊、區塊頭、回執、叔塊與區塊獎勵的方法。</Card>
+  <Card icon={<Wallet />} title="帳戶與狀態" href="/zh/reference/methods/state">查詢餘額、nonce、程式碼、儲存與證明的方法。</Card>
+  <Card icon={<Coins />} title="交易" href="/zh/reference/methods/transactions">提交與查詢交易、回執的方法。</Card>
+  <Card icon={<Cpu />} title="執行與手續費" href="/zh/reference/methods/execution">模擬執行、估算 Gas 與費用參考的方法。</Card>
+  <Card icon={<Hash />} title="日誌與過濾器" href="/zh/reference/methods/logs">查詢日誌與建立、讀取過濾器的方法。</Card>
+  <Card icon={<Globe />} title="WebSocket 訂閱" href="/zh/reference/methods/subscriptions">WebSocket 端點的訂閱方法與支援的訂閱類型。</Card>
+</Cards>

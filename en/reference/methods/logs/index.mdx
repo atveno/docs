@@ -1,0 +1,12 @@
+---
+title: "Logs and Filters"
+description: "Query logs and create and read filters."
+---
+
+| Method | Description |
+| --- | --- |
+| [`eth_getLogs`](/en/reference/methods/logs/eth-getlogs) | Query logs by address, topics and block range |
+| `eth_newFilter`, `eth_newBlockFilter`, `eth_newPendingTransactionFilter` | Create a filter |
+| `eth_getFilterChanges`, `eth_getFilterLogs`, `eth_uninstallFilter` | Read or remove a filter |
+
+An HTTP filter can expire after a connection switch or a timeout; if the filter is not found, create it again.

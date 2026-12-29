@@ -1,0 +1,16 @@
+---
+title: "Chain and Node"
+description: "Chain ID, sync status and client version."
+---
+
+| Method | Description |
+| --- | --- |
+| [`eth_chainId`](/en/reference/methods/chain/eth-chainid) | Chain ID in hexadecimal |
+| `net_version` | Network ID as a decimal string |
+| [`eth_blockNumber`](/en/reference/methods/chain/eth-blocknumber) | Current head height |
+| `eth_syncing` | Sync status |
+| `web3_clientVersion` | Client version |
+| `net_listening` | P2P listening status |
+| `web3_sha3` | Keccak-256 hash |
+
+The public RPC does not serve `net_peerCount`, `rpc_modules`, `eth_protocolVersion` or [`atveno_nodeStatus`](/en/reference/atveno-methods/node-status); calls to them return `-32601`. Query a node you run yourself for this information.

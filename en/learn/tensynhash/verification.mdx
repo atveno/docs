@@ -1,0 +1,16 @@
+---
+title: "Verification"
+description: "How nodes and miners recompute and verify a TensynHash work proof."
+---
+
+When verifying, a node recomputes every hash and intermediate value locally. It does not trust a submitted H_a, z, gating result, QM5 measurement or cached state, and it never "repairs" a failing proof:
+
+1. Prepare the job locally from the header (externally supplied matrices are not accepted).
+2. Compute A-hash and check a_pass.
+3. Derive parameters from the A-hash result, run QM5, then run the KDA update and query starting from C and build vhead and N_v.
+4. Check that nonce_v satisfies the N_v prefix and bit-mask constraints.
+5. Compute V-hash and check v_pass.
+
+A candidate that fails the A gate never enters T-bridge, and one that fails the nonce_v constraints never enters V-hash. Valid work is necessary but not sufficient for a valid block; see [Block Validation](/en/learn/consensus/block-validation).
+
+`atveno-miner` also verifies every solution with the CPU reference before sending it, and at startup checks itself against frozen reference vectors, refusing to mine on any mismatch.

@@ -1,0 +1,32 @@
+---
+title: "節點證據協議"
+description: "atveno_getEvidence 等證據介面的請求與回應欄位。"
+---
+
+全節點可依設定另外啟用獨立的 HTTP 證據介面：`atveno_getCapabilities`、`atveno_getHead` 和 `atveno_getEvidence`。證據協議版本為 `3`，兩端必須使用相同版本；這些方法不屬於公開 RPC。
+
+`atveno_getEvidence` 的請求物件包含 `version` 與 `request`。自訂證據結構有自己的序列化規則，不能將所有數字都按標準 JSON-RPC 的 `Quantity` 字串填入。
+
+| 請求欄位 | 含義 |
+| --- | --- |
+| `version` | 證據協議版本，目前為整數 `3` |
+| `request.kind` | `header`、`account`、`transaction` 或 `receipt` |
+| `request.block` | 按 `hash` 或 `number` 定位區塊，以 `kind` / `value` 表示 |
+| `request.address`、`request.slots` | 帳戶請求中的位址和儲存位置陣列 |
+| `request.hash` | 交易或回執請求對應的交易哈希 |
+
+回應外層包含 `version`、`provider`、`chain` 和 `evidence`。
+
+| 回應欄位 | 含義 |
+| --- | --- |
+| `provider.stable_id`、`provider.operator_domain`、`provider.locality` | 證明提供方的識別碼、營運網域及來源屬性；識別碼本身不能證明營運獨立 |
+| `chain.chain_id`、`chain.genesis_hash`、`chain.policy_hash` | 證據繫結的鏈身分 |
+| `evidence.hash`、`evidence.header` | 目標區塊哈希與完整區塊頭 |
+| `evidence.advertised_total_difficulty` | 可選的上游宣告值，不能替代本地驗證和累計計算 |
+| `evidence.proof.kind` | 相應的 `account`、`transaction` 或 `receipt` 證明分支；純區塊頭證據可無 `proof` |
+| 帳戶分支 | `address`、可為空的 `account`、`account_proof`、`storage_proof` |
+| 儲存條目 | `slot`、可為空的 `value`、`proof` |
+| 交易分支 | `index`、`raw_transaction`、`proof` |
+| 回執分支 | `index`、`raw_receipt`、`proof`、`transaction`，最後一項為同索引交易的證據 |
+
+這些欄位與標準的 `accountProof` / `storageProof` 欄位是兩套結構，不能混用。公開的證據服務端點與完整 schema 檔案待公佈。
