@@ -23,8 +23,7 @@ Links between pages, tabs and diagrams work on the site, not in GitHub's preview
 - **Something is wrong or unclear:** [open an issue](https://github.com/atveno/docs/issues/new/choose)
   with the address of the page.
 - **You know the right text:** edit the file and open a pull request. Every page
-  has an English and a Chinese version; change the one you know and we update the
-  other.
+  has an English and a Chinese version; changing only the one you know is fine.
 
 The site is built elsewhere and this repository is updated from it. We copy an
 accepted change to the site first, then it appears here with the next update.
