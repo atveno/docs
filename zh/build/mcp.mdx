@@ -1,0 +1,123 @@
+---
+title: "MCP 伺服器"
+description: "讓 Claude、Cursor、VS Code 等 AI 工具連接 Atveno 測試網：查詢鏈上資料、檢查合約，並準備由你自己簽名的交易。"
+---
+
+透過 Atveno MCP 伺服器，AI 工具可以直接查詢公開測試網與本站文件。不需要帳號，也不需要安裝。MCP（[Model Context Protocol](https://modelcontextprotocol.io)）是讓 AI 工具連接外部服務的開放標準。
+
+## 可以做什麼
+
+| 類別 | AI 助理可以做的事 |
+| --- | --- |
+| 文件 | 搜尋本站文件、讀取頁面 |
+| 鏈上資料 | 查詢區塊、交易、位址、代幣與合約事件 |
+| 合約 | 讀取已驗證合約的原始碼、呼叫唯讀函式，並在部署前找出 Atveno 不支援的操作碼 |
+| 挖礦 | 查看難度、區塊獎勵、估算的全網算力與最近的出塊礦工 |
+| 交易 | 準備轉帳、合約呼叫或合約部署，由你簽名 |
+
+完整的工具清單見 [GitHub 上的 README](https://github.com/atveno/atveno-mcp#tools)（英文）。
+
+<Callout type="warn" title="不要交出私鑰">
+伺服器不會要求私鑰或助記詞，也無法替你簽名或送出交易。請不要把私鑰或助記詞交給任何 AI 工具。
+</Callout>
+
+## 連接
+
+所有工具都使用同一個網址：
+
+```text
+https://mcp.atveno.ai/mcp
+```
+
+<Tabs items={["Claude Code", "Claude", "Cursor", "VS Code"]}>
+
+<Tab value="Claude Code">
+
+```bash
+claude mcp add --transport http atveno https://mcp.atveno.ai/mcp
+```
+
+</Tab>
+
+<Tab value="Claude">
+
+使用網頁版或 Claude Desktop：
+
+1. 開啟 [Connectors](https://claude.ai/customize/connectors)，新增自訂連接器（custom connector）。
+2. 填入上面的網址。
+3. 登入方式選擇 **No sign-in**。
+
+</Tab>
+
+<Tab value="Cursor">
+
+```json title="~/.cursor/mcp.json"
+{
+  "mcpServers": {
+    "atveno": {
+      "url": "https://mcp.atveno.ai/mcp"
+    }
+  }
+}
+```
+
+</Tab>
+
+<Tab value="VS Code">
+
+在 VS Code 中使用 GitHub Copilot：
+
+```json title="~/.copilot/mcp-config.json"
+{
+  "mcpServers": {
+    "atveno": {
+      "type": "http",
+      "url": "https://mcp.atveno.ai/mcp",
+      "tools": ["*"]
+    }
+  }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+Cursor 或 VS Code 的設定檔裡如果已有其他伺服器，只需加入 `atveno` 那一段。其他支援 MCP 的工具，請新增類型為 HTTP 的伺服器並填入網址。
+
+## 試著問
+
+連接後，可以這樣問 AI 助理：
+
+- 我的 Hardhat 專案要改什麼，才能部署到 Atveno？
+- 交易 `0x…` 為什麼失敗？
+- 幫我準備一筆 2 ATV 的轉帳，轉給 `0x…`。
+- 現在全網的挖礦速度是多少？
+
+## 簽名並送出交易
+
+1. 告訴 AI 助理要轉帳、呼叫合約還是部署合約，並提供送出交易的位址。伺服器會一併檢查餘額，並試算這筆交易能否成功。
+2. 閱讀摘要，選擇送出方式：MetaMask 等錢包、付款連結，或 `cast send` 指令。
+3. 簽名前，核對錢包顯示的位址與金額是否符合你的本意，不要只對照 AI 助理寫的內容。
+
+AI 助理可能出錯，網頁或代幣名稱裡的文字也可能誤導它。
+
+## 在自己的電腦上執行
+
+本機版的工具相同，還可以讀取電腦上編譯好的合約。需要 [Node.js](https://nodejs.org) 22 以上版本。在 Claude Code 中執行：
+
+```bash
+claude mcp add atveno -- npx -y @atveno/mcp
+```
+
+其他工具的設定方式與選項見 [GitHub 上的 README](https://github.com/atveno/atveno-mcp#run-it-on-your-computer)（英文）。
+
+## 無法使用時
+
+| 狀況 | 處理方式 |
+| --- | --- |
+| 伺服器回覆忙碌中（busy） | 請過幾秒再試，或改在自己的電腦上執行 |
+| 用瀏覽器開啟網址，顯示 `Method not allowed` | 這個網址供 AI 工具使用，不是網頁。請把它加到工具的設定裡 |
+| 工具裡看不到這個伺服器 | 修改設定後，重新啟動工具 |
+
+如果你的 AI 工具不支援 MCP，請見[用 AI 讀文件](/zh/build/ai)。

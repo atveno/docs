@@ -1,0 +1,123 @@
+---
+title: "MCP server"
+description: "Connect Claude, Cursor, VS Code and other AI tools to the Atveno Testnet: look up chain data, check contracts and prepare transactions that you sign yourself."
+---
+
+The Atveno MCP server gives AI tools direct access to the public Testnet and to these docs. You need no account, and there is nothing to install. MCP, the [Model Context Protocol](https://modelcontextprotocol.io), is an open standard for connecting AI tools to outside services.
+
+## What it can do
+
+| Area | What your assistant can do |
+| --- | --- |
+| Docs | Search these docs and read a page |
+| Chain data | Look up blocks, transactions, addresses, tokens and contract events |
+| Contracts | Read the source of a verified contract, call read-only functions, and find opcodes that Atveno does not support before you deploy |
+| Mining | Show the difficulty, the block reward, the estimated hashrate and recent miners |
+| Transactions | Prepare a transfer, a contract call or a deployment for you to sign |
+
+All tools are listed in the [README on GitHub](https://github.com/atveno/atveno-mcp#tools).
+
+<Callout type="warn" title="Keep your private key to yourself">
+The server never asks for a private key or a recovery phrase, and it cannot sign or send a transaction. Do not give either of them to an AI tool.
+</Callout>
+
+## Connect
+
+The server has one address for all tools:
+
+```text
+https://mcp.atveno.ai/mcp
+```
+
+<Tabs items={["Claude Code", "Claude", "Cursor", "VS Code"]}>
+
+<Tab value="Claude Code">
+
+```bash
+claude mcp add --transport http atveno https://mcp.atveno.ai/mcp
+```
+
+</Tab>
+
+<Tab value="Claude">
+
+On the web or in Claude Desktop:
+
+1. Open [Connectors](https://claude.ai/customize/connectors) and add a custom connector.
+2. Enter the address above.
+3. Choose **No sign-in** as the sign-in method.
+
+</Tab>
+
+<Tab value="Cursor">
+
+```json title="~/.cursor/mcp.json"
+{
+  "mcpServers": {
+    "atveno": {
+      "url": "https://mcp.atveno.ai/mcp"
+    }
+  }
+}
+```
+
+</Tab>
+
+<Tab value="VS Code">
+
+For GitHub Copilot in VS Code:
+
+```json title="~/.copilot/mcp-config.json"
+{
+  "mcpServers": {
+    "atveno": {
+      "type": "http",
+      "url": "https://mcp.atveno.ai/mcp",
+      "tools": ["*"]
+    }
+  }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+If your Cursor or VS Code file already lists other servers, add only the `atveno` entry to it. In any other tool that supports MCP, add a server of the type HTTP and enter the address.
+
+## Try it
+
+Ask your assistant, for example:
+
+- What do I have to change in my Hardhat project to deploy to Atveno?
+- Why did transaction `0x…` fail?
+- Prepare a transfer of 2 ATV to `0x…`.
+- How fast is the network mining right now?
+
+## Sign a prepared transaction
+
+1. Ask for a transfer, a contract call or a deployment, and give the address you will send from. The server then also checks the balance and tests the transaction.
+2. Read the summary and choose how to send it: with a wallet such as MetaMask, a payment link or a `cast send` command.
+3. Before you sign, compare the address and the amount in your wallet with what you meant, not only with what the assistant wrote.
+
+An assistant can make mistakes, and text on a web page or in a token name can mislead it.
+
+## Run it on your computer
+
+The local version has the same tools and can also read a compiled contract from your disk. It needs [Node.js](https://nodejs.org) 22 or later. In Claude Code:
+
+```bash
+claude mcp add atveno -- npx -y @atveno/mcp
+```
+
+The setup for other tools and the settings are in the [README on GitHub](https://github.com/atveno/atveno-mcp#run-it-on-your-computer).
+
+## If it does not work
+
+| What you see | What to do |
+| --- | --- |
+| The server says that it is busy | Try again in a few seconds, or run it on your computer |
+| The browser shows `Method not allowed` | The address is for AI tools and does not open as a web page. Add it to your tool instead |
+| The tool does not show the server | Restart the tool after you change its settings |
+
+To give the docs to an AI tool that does not support MCP, see [Use the docs with AI](/en/build/ai).
